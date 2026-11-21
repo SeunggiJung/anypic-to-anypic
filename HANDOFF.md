@@ -85,7 +85,7 @@
 ### ★ 2차 반려 대응 — 구조 개편 (2026-11-21, 에이전트 4개 진단 + 7개 작업)
 진단(리서치·심사관 시점 감사·콘텐츠 감사·경쟁 사이트 분석)의 결론: 언어당 색인 55페이지 중 67%가 틀 페이지였고, 조합 페이지는 본문 평균 88%가 다른 페이지와 같은 문장. 사용자 결정(2026-11-21): **조합 8개만 남기고 나머지 삭제+301**, 도구 4종(목표 용량·EXIF·파비콘·도트+스프라이트) 신설, Next 보안 업그레이드.
 - **조합 페이지 63 → 8개**(`lib/seo/pairs.ts`의 `KEPT_PAIR_SLUGS`: heic-to-jpg/png, webp-to-jpg/png, png-to-jpg, jpg-to-png, png-to-ico, png-to-svg). 나머지 55개는 `public/_redirects`에서 홈으로 301(`*-to-ico`는 파비콘 도구로). 테스트가 리다이렉트 동기화를 검사. 남긴 8개는 조합별로 직접 쓴 본문(`lib/i18n/content/{ko,en}/pairNotes.ts`): 상황 설명 → 변환기 → 주의 상자 → **실측 블록**(Headless Chrome으로 변환기와 같은 경로로 측정) → 전용 FAQ. 문장 생성 템플릿은 삭제. 페이지 간 문장 겹침 테스트 기준 25% 미만(실측 0%).
-- **형식 설명 10페이지 → `/formats/` 한 페이지**(비교표 + 상황별 추천 + sharp 실측 표 + 형식별 앵커 `#png` 등). 옛 주소는 `/formats/#id`로 301. 문구는 `app/[lang]/formats/text.{ko,en}.ts`. **배포 후 `curl -I`로 `#` 포함 Location이 나오는지 확인 필요.**
+- **형식 설명 10페이지 → `/formats/` 한 페이지**(비교표 + 상황별 추천 + sharp 실측 표 + 형식별 앵커 `#png` 등). 옛 주소는 `/formats/#id`로 301(라이브에서 `#` 포함 Location 확인됨). 문구는 `app/[lang]/formats/text.{ko,en}.ts`.
 - **작업별 도구 5개 신설** `/tools/` (목록 `lib/tools.ts`, 셸 `components/ToolPage.tsx`, 글 `content/tools/{ko,en}/<slug>.mdx`, UI `components/tools/<slug>/`, 로직+테스트 `lib/tools/<slug>/`):
   - `compress-to-size`: 품질 이분 탐색(0.40~0.92) → 안 되면 해상도 축소. KB=1000바이트 기준.
   - `exif-viewer`: 자체 IFD 파서(JPEG/PNG/WebP/HEIC 읽기), GPS 경고, 무손실 제거(HEIC는 읽기만). 방향 정보 처리 3가지.
@@ -97,6 +97,7 @@
 - **공용**: `Dropzone`에 `single`/`hint` prop, 안내 문구 "업로드"→"선택"(파일을 보내지 않는다는 약속에 맞춤). Next.js 16.4.2 → **16.4.6**(보안 권고, `npm audit --omit=dev` 0건). 안 쓰는 `svgTarget.ts` 삭제.
 - **실측 자료 원칙**: 모든 수치는 에이전트가 직접 돌린 결과(sharp/Pillow/Headless Chrome/사이트 코드). 그림은 글을 위해 그린 합성 이미지이고 글에 밝힘. `e2e/samples/self/`의 원본 사진은 public에 넣지 않음. 측정 스크립트는 세션 임시 폴더에만 있음(저장소에 없음).
 - **브라우저에서 확인 안 된 것 / 남은 일**: 아래 "검증" 결과 참고. 실기기 HEIC·스마트폰 EXIF로는 시험 안 함. 투명 apple-touch-icon이 검게 보이는 문제는 공식 문서 근거 없음(글에 조심스럽게 씀). iOS 카메라 형식 메뉴 이름 미확인.
+- **배포됨 (2026-11-21)**: 커밋 `5bc9258` push → Cloudflare 빌드 성공. 라이브 확인: 새 페이지 200, 없앤 조합 301(→홈, `*-to-ico`→파비콘 도구), 형식 301(→`#id`), sitemap 72 URL, 도구 페이지에 애드센스 스크립트 있음.
 - **재신청 시점**: 배포 → Search Console에서 sitemap 재제출, 새 페이지(도구 5개·`/formats/`·새 가이드) 색인 요청 → 색인 확인 후 **12월 중순 이후**. 그 사이 사용자 재료(로고 작업 화면, 게임 화면 캡처)가 있으면 가이드에 반영.
 
 
