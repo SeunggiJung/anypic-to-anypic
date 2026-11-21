@@ -39,7 +39,7 @@ const TEXT = {
       "어떤 이미지든 올리면 형식을 자동으로 감지해 PNG, JPG, WebP, GIF, BMP, ICO, SVG로 바꿔 주는 무료 이미지 변환기입니다. 변환은 모두 브라우저 안에서 이루어지고 파일은 서버로 전송되지 않습니다. 게임을 개발하는 개인 개발자가 직접 쓰려고 만들어 운영합니다.",
     converter: "변환기 열기",
     guides: "이미지 가이드",
-    formats: "이미지 형식 설명",
+    formats: "이미지 형식 비교",
     about: "소개",
   },
   en: {
@@ -47,7 +47,7 @@ const TEXT = {
       "A free image converter: add any image, the format is detected for you, and it is saved as PNG, JPG, WebP, GIF, BMP, ICO or SVG. Everything runs inside your browser and your files are never uploaded. Built and run by a solo developer who makes games and needed the tool for that work.",
     converter: "Open the converter",
     guides: "Image guides",
-    formats: "Image formats explained",
+    formats: "Image formats compared",
     about: "About",
   },
 };

@@ -43,7 +43,7 @@ for (const [locale, expected] of [["ko-KR", "/ko/"], ["en-US", "/en/"], ["fr-FR"
   await page.getByRole("link", { name: "English" }).click();
   await page.waitForURL("**/en/webp-to-jpg/");
   check((await page.locator("html").getAttribute("lang")) === "en", "전환 후 html lang=en");
-  check((await page.locator("h1").innerText()).includes("WebP to JPG Converter"), "영어 H1: " + (await page.locator("h1").innerText()));
+  check((await page.locator("h1").innerText()).includes("Convert WebP to JPG"), "영어 H1: " + (await page.locator("h1").innerText()));
   check((await page.getByRole("banner").innerText()).includes("Guides"), "영어 헤더 메뉴");
   check((await page.evaluate(() => localStorage.getItem("lang"))) === "en", "선택한 언어가 저장됨");
 
@@ -86,11 +86,11 @@ for (const [locale, expected] of [["ko-KR", "/ko/"], ["en-US", "/en/"], ["fr-FR"
 // 4) hreflang / canonical / 구조화 데이터
 {
   const { page } = await newPage("en-US");
-  await page.goto(ORIGIN + "/en/formats/webp/");
+  await page.goto(ORIGIN + "/en/formats/");
   const alts = await page.locator('link[rel="alternate"][hreflang]').evaluateAll((els) => els.map((e) => `${e.hreflang}=${e.getAttribute("href")}`));
-  check(alts.some((a) => a.startsWith("ko=") && a.endsWith("/ko/formats/webp/")) && alts.some((a) => a.startsWith("en=") && a.endsWith("/en/formats/webp/")) && alts.some((a) => a.startsWith("x-default=")), "hreflang ko/en/x-default: " + alts.join(" "));
-  check((await page.locator('link[rel=canonical]').getAttribute("href")).endsWith("/en/formats/webp/"), "canonical = /en/ 주소");
-  check((await page.locator("title").innerText()).includes("What is WebP"), "영어 title: " + (await page.locator("title").innerText()));
+  check(alts.some((a) => a.startsWith("ko=") && a.endsWith("/ko/formats/")) && alts.some((a) => a.startsWith("en=") && a.endsWith("/en/formats/")) && alts.some((a) => a.startsWith("x-default=")), "hreflang ko/en/x-default: " + alts.join(" "));
+  check((await page.locator('link[rel=canonical]').getAttribute("href")).endsWith("/en/formats/"), "canonical = /en/ 주소");
+  check((await page.locator("title").innerText()).includes("Image Formats Compared"), "영어 title: " + (await page.locator("title").innerText()));
   check((await page.locator('meta[property="og:locale"]').getAttribute("content")) === "en_US", "og:locale=en_US");
 }
 
@@ -99,7 +99,7 @@ for (const [locale, expected] of [["ko-KR", "/ko/"], ["en-US", "/en/"], ["fr-FR"
   const { page } = await newPage("en-US");
   for (const lang of ["ko", "en"]) {
     const hrefs = new Set();
-    for (const p of ["/", "/about/", "/webp-to-jpg/", "/heic-to-png/", "/guides/", "/guides/webp-vs-jpg/", "/guides/what-is-heic/", "/formats/", "/formats/heic/", "/privacy/", "/terms/", "/contact/"]) {
+    for (const p of ["/", "/about/", "/webp-to-jpg/", "/heic-to-png/", "/guides/", "/guides/webp-vs-jpg/", "/guides/what-is-heic/", "/formats/", "/privacy/", "/terms/", "/contact/"]) {
       await page.goto(`${ORIGIN}/${lang}${p}`);
       for (const a of await page.locator("a[href^='/']").all()) hrefs.add((await a.getAttribute("href")).split("#")[0]);
     }
@@ -130,7 +130,7 @@ for (const [locale, expected] of [["ko-KR", "/ko/"], ["en-US", "/en/"], ["fr-FR"
 {
   const xml = await (await fetch(ORIGIN + "/sitemap.xml")).text();
   const locs = [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
-  check(locs.filter((l) => l.includes("/ko/")).length === locs.filter((l) => l.includes("/en/")).length && locs.length > 100, `sitemap ${locs.length}개 URL (ko/en 동수)`);
+  check(locs.filter((l) => l.includes("/ko/")).length === locs.filter((l) => l.includes("/en/")).length && locs.length >= 60, `sitemap ${locs.length}개 URL (ko/en 동수)`);
   check(xml.includes('hreflang="en"') && xml.includes('hreflang="ko"') && xml.includes("x-default"), "sitemap hreflang alternates");
 }
 

@@ -1,0 +1,74 @@
+---
+title: "파비콘·앱 아이콘 세트 만들기 – favicon.ico, PNG, manifest"
+h1: 파비콘·앱 아이콘 세트 만들기
+description: "이미지 한 장으로 여러 크기를 담은 favicon.ico, 아이폰용 apple-touch-icon, 안드로이드용 192·512px 아이콘, site.webmanifest와 HTML 코드를 브라우저 안에서 한 번에 만듭니다. PNG를 ICO로만 바꾸는 것도 됩니다."
+lead: "로고나 캐릭터 이미지 한 장을 올리면 브라우저 탭, 아이폰·안드로이드 홈 화면에 쓰는 아이콘을 실제 크기로 미리 보고 ZIP으로 받을 수 있습니다. PNG를 ICO로만 바꾸려면 'favicon.ico만 받기'를 누르세요."
+updated: 2026-11-21
+---
+
+## ZIP에 들어가는 파일과 두는 곳
+
+ZIP을 풀면 아래 파일이 나옵니다. 보통 사이트 최상위(`/`)에 그대로 올립니다. 하위 폴더에 둔다면 도구의 <strong>파일을 둘 경로</strong>를 바꾸세요. HTML 코드와 manifest의 경로가 함께 바뀝니다.
+
+| 파일 | 쓰이는 곳 |
+| --- | --- |
+| `favicon.ico` | 브라우저 탭, 북마크. 16·32·48px이 한 파일에 들어 있습니다 |
+| `icon.svg` | 원본이 SVG일 때만. SVG 파비콘을 읽는 브라우저용 |
+| `apple-touch-icon.png` | 아이폰·아이패드에서 "홈 화면에 추가"할 때 (180px) |
+| `icon-192.png`, `icon-512.png` | 안드로이드 홈 화면, 앱 설치 화면 (manifest에서 지정) |
+| `site.webmanifest` | 웹 앱 이름, 아이콘 목록, 색 |
+
+192px과 512px 두 장은 web.dev의 [웹 앱 매니페스트 안내](https://web.dev/articles/add-manifest)가 Chromium 계열에 최소로 요구하는 크기입니다. Apple은 HTML에 아이콘 링크가 없으면 사이트 최상위에서 `apple-touch-icon.png` 같은 이름의 파일을 찾는다고 [Safari 문서](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html)에 적어 두었습니다. 그래서 파일 이름은 바꾸지 않는 편이 안전합니다.
+
+## HTML에 넣는 코드
+
+도구가 만들어 주는 코드는 아래와 같은 모양입니다(원본이 SVG일 때). `head` 안에 붙여 넣으면 됩니다.
+
+```html
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#34c759">
+```
+
+[MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel)에 따르면 `rel="icon"`이 여러 개면 브라우저가 `type`과 `sizes`를 보고 가장 알맞은 것을 고르고, 읽지 못하는 형식이면 다음 후보로 넘어갑니다. 그래서 SVG와 ICO를 함께 적어 두면 SVG를 못 읽는 브라우저도 ICO로 아이콘을 보여 줍니다. 원본이 SVG가 아니면 SVG 줄 없이 ICO에 `sizes="any"`를 붙입니다. iOS는 `rel="icon"` 대신 `apple-touch-icon`을 따로 씁니다.
+
+## 16px에서는 단순해야 하는 이유
+
+16px 아이콘에는 픽셀이 256개뿐입니다. 얇은 선이나 글자는 한두 픽셀보다 가늘어져 주변 색과 섞이고, 결국 얼룩이 됩니다. 확인하려고 이 도구의 ICO 작성 코드로 <strong>직접 그린 가상의 샘플 로고</strong> 두 개를 아이콘 세트로 만들어 봤습니다. 하나는 얇은 외곽선·하이라이트와 "SAMPLE GAME" 글자가 있는 버전이고, 하나는 몸통과 눈만 굵게 남긴 버전입니다. 실제 게임이나 브랜드의 로고가 아닙니다.
+
+![합성 샘플 로고 두 개를 16, 32, 48px로 줄인 뒤 6배로 확대한 것과 180px 원래 크기를 비교한 그림. 글자와 얇은 선이 있는 위쪽 로고는 16px과 32px에서 글자가 읽히지 않고, 굵은 도형만 있는 아래쪽 로고는 16px에서도 모양이 그대로 보인다](/images/tools/favicon-generator/sample-sizes.png)
+
+위쪽은 16px에서 글자가 회색 줄 하나로 뭉개졌고, 48px에서도 읽기 어렵습니다. 아래쪽은 16px에서도 눈 두 개가 또렷합니다. 그래서 파비콘에는 로고 전체보다 가장 굵은 도형 하나만 쓰는 편이 낫습니다. 도트 그림이라면 <strong>도트 모드</strong>를 켜세요. 픽셀을 흐리게 섞지 않고 정수배로만 키웁니다.
+
+## 실측: 파일별 용량
+
+두 샘플(512×512 SVG)로 만든 세트의 용량입니다. 크기 조절은 Node.js의 sharp 라이브러리로 했고 ICO·manifest는 이 도구와 같은 코드로 만들었습니다. 브라우저에서 만들면 축소 방식이 달라 용량이 조금 다를 수 있습니다.
+
+| 파일 | 글자 있는 로고 | 단순한 로고 |
+| --- | --- | --- |
+| `favicon.ico` (16·32·48) | 2,967B | 1,777B |
+| `apple-touch-icon.png` (180, 흰 배경) | 6,197B | 2,760B |
+| `icon-192.png` | 6,396B | 2,920B |
+| `icon-512.png` | 18,806B | 8,970B |
+| `icon.svg` | 850B | 325B |
+| `site.webmanifest` | 354B | 354B |
+
+단순한 쪽이 대부분 절반 안팎입니다. 256px 한 장만 담은 ICO는 8,542B와 3,864B였습니다. 탭에 쓰는 작은 크기 세 개를 담은 ICO가 그보다 작으면서 16px에서 더 깨끗합니다.
+
+## ICO 한 파일에 여러 크기가 들어가는 구조
+
+ICO는 [Microsoft 문서](https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10))에 나온 대로 6바이트 헤더(이미지 수 포함) 뒤에 이미지마다 16바이트짜리 목록 항목이 붙고, 그 뒤에 이미지 데이터가 이어지는 구조입니다. 항목에는 가로·세로(256은 0으로 기록), 비트 수, 데이터 크기, 데이터 위치가 들어 있습니다. 위 샘플의 `favicon.ico`를 다시 읽어 보면 헤더와 목록이 54바이트(6+16×3)이고, 16px 데이터가 54번째 바이트에서 시작해 458바이트, 32px이 512번째에서 936바이트, 48px이 1,448번째에서 1,519바이트입니다. 합치면 정확히 2,967바이트입니다.
+
+이 도구는 각 크기를 PNG로 압축해 넣습니다. 옛 문서의 ICO는 비트맵(DIB) 데이터를 담지만, PNG 항목은 현대 브라우저와 최근 Windows에서 널리 쓰이는 방식입니다. 브라우저는 탭 크기에 맞는 항목을 골라 쓰므로, 16px을 따로 넣어 두면 큰 이미지를 브라우저가 대충 줄이는 것보다 결과를 직접 정할 수 있습니다.
+
+## apple-touch-icon은 배경을 채우는 이유
+
+투명 PNG를 apple-touch-icon으로 쓰면 아이폰 홈 화면에서 투명한 부분이 검게 보였다는 보고가 많습니다. Apple 문서는 투명 처리를 따로 설명하지 않아서 버전마다 어떻게 보일지 장담하기 어렵습니다. 그래서 이 도구는 배경을 투명으로 골라도 `apple-touch-icon.png`만은 정한 색으로 채웁니다. 위 실측에서 흰 배경을 채운 180px은 6,197B, 투명하게 둔 것은 6,484B로 용량 차이는 거의 없습니다.
+
+탭 아이콘(`favicon.ico`)은 반대로 투명이 낫습니다. 밝은 탭과 어두운 탭 양쪽에 놓이기 때문입니다. 도구의 탭 미리 보기에서 두 배경을 같이 확인할 수 있습니다.
+
+## 바꾼 뒤 확인
+
+Google 검색 결과의 파비콘은 [Google 문서](https://developers.google.com/search/docs/appearance/favicon-in-search) 기준으로 정사각형, 최소 8×8px이어야 하고 48×48px보다 큰 크기를 권장합니다. 브라우저는 파비콘을 오래 캐시하므로 바꾼 뒤에는 시크릿 창에서 확인하세요. 형식 고르기와 크기 권장 사항은 [파비콘 만드는 법](/guides/make-favicon/)에 더 자세히 있습니다.

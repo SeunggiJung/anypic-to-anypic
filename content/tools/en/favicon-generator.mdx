@@ -1,0 +1,74 @@
+---
+title: "Favicon & app icon generator – ICO, PNG, manifest"
+h1: Favicon & app icon generator
+description: "Make a multi-size favicon.ico, an iPhone apple-touch-icon, 192 and 512 px Android icons, a site.webmanifest and the HTML tags from one image, in your browser."
+lead: "Drop in one logo or character image, preview the icons at real size for browser tabs and iPhone and Android home screens, and download them as a ZIP. To just turn a PNG into an ICO, use “Download favicon.ico only”."
+updated: 2026-11-21
+---
+
+## What's in the ZIP and where it goes
+
+Unzip it and you get the files below. They normally go straight into the site root (`/`). If they'll live in a subfolder, change <strong>Where the files will live</strong> in the tool; the paths in the HTML and the manifest follow.
+
+| File | Used for |
+| --- | --- |
+| `favicon.ico` | Browser tabs and bookmarks. Holds 16, 32 and 48 px in one file |
+| `icon.svg` | Only when the source is SVG. For browsers that read SVG favicons |
+| `apple-touch-icon.png` | "Add to Home Screen" on iPhone and iPad (180 px) |
+| `icon-192.png`, `icon-512.png` | Android home screen and install UI (listed in the manifest) |
+| `site.webmanifest` | Web app name, icon list and colors |
+
+The 192 and 512 px pair is the minimum that web.dev's [web app manifest guide](https://web.dev/articles/add-manifest) says Chromium needs. Apple's [Safari documentation](https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html) says that when no icon link is present, iOS looks in the site root for files named like `apple-touch-icon.png`, so keeping the file names as they are is the safe choice.
+
+## The HTML tags
+
+The tool's snippet looks like this when the source is SVG. Paste it inside `head`.
+
+```html
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#34c759">
+```
+
+According to [MDN](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel), when there are several `rel="icon"` links the browser uses `type` and `sizes` to pick the most suitable one, and falls back to the next candidate if the format turns out to be unsupported. Listing both SVG and ICO therefore still gives an icon to browsers that can't read SVG. Without an SVG source, the snippet has no SVG line and the ICO gets `sizes="any"`. iOS ignores `rel="icon"` for home-screen icons and uses `apple-touch-icon` instead.
+
+## Why 16 px needs a simpler design
+
+A 16 px icon has only 256 pixels. Thin strokes and lettering end up narrower than a pixel, blend into their surroundings and turn into smudges. To show this, two <strong>synthetic sample logos</strong> were drawn and turned into icon sets with this tool's ICO code. One has thin outlines, a highlight and the words "SAMPLE GAME"; the other keeps only a bold body and two eyes. Neither is a real game or brand logo.
+
+![Two synthetic sample logos reduced to 16, 32 and 48 px, enlarged 6× without smoothing, next to the 180 px versions at actual size. The top logo with lettering and thin lines is unreadable at 16 and 32 px, while the bottom logo with only bold shapes keeps its shape even at 16 px](/images/tools/favicon-generator/sample-sizes.png)
+
+At 16 px the top logo's text collapses into a grey bar, and it is hard to read even at 48 px. The bottom one still shows two clear eyes at 16 px. For a favicon, the boldest single shape from a logo usually works better than the whole logo. For pixel art, turn on <strong>pixel-art mode</strong>: pixels are never blended, and upscaling uses whole multiples only.
+
+## Measured: size of each file
+
+These are the file sizes for both samples (512×512 SVG sources). Resizing was done with the sharp library in Node.js; the ICO and manifest came from the same code this tool runs. In the browser the downscaling method differs, so sizes may vary slightly.
+
+| File | Logo with text | Simple logo |
+| --- | --- | --- |
+| `favicon.ico` (16/32/48) | 2,967 B | 1,777 B |
+| `apple-touch-icon.png` (180, white fill) | 6,197 B | 2,760 B |
+| `icon-192.png` | 6,396 B | 2,920 B |
+| `icon-512.png` | 18,806 B | 8,970 B |
+| `icon.svg` | 850 B | 325 B |
+| `site.webmanifest` | 354 B | 354 B |
+
+The simple logo comes out at roughly half the size in most rows. An ICO holding a single 256 px image was 8,542 B and 3,864 B, so the three small tab sizes together are smaller than that and look cleaner at 16 px.
+
+## How one ICO holds several sizes
+
+As described in [Microsoft's documentation](https://learn.microsoft.com/en-us/previous-versions/ms997538(v=msdn.10)), an ICO file starts with a 6-byte header that includes the image count, followed by a 16-byte directory entry per image, followed by the image data. Each entry stores width and height (256 is written as 0), bit depth, data length and data offset. Reading the sample `favicon.ico` back: header plus directory is 54 bytes (6 + 16×3); the 16 px image starts at byte 54 and is 458 bytes, 32 px starts at 512 with 936 bytes, and 48 px starts at 1,448 with 1,519 bytes. That adds up to exactly 2,967 bytes.
+
+This tool stores each size as PNG. The older documentation describes bitmap (DIB) image data, but PNG entries are widely used and read by modern browsers and recent Windows versions. Browsers pick the entry that best fits the tab, so shipping a dedicated 16 px image puts the result in your hands instead of leaving it to the browser's own downscaling.
+
+## Why apple-touch-icon gets a filled background
+
+There are many reports of transparent apple-touch-icons showing black areas on the iPhone home screen. Apple's documentation doesn't describe how transparency is handled, so the result can't be guaranteed across iOS versions. For that reason the tool fills `apple-touch-icon.png` with a color you choose even when the rest of the set is transparent. In the measurements above the filled 180 px icon was 6,197 B and the transparent one 6,484 B, so filling costs nothing in size.
+
+The tab icon (`favicon.ico`) is the opposite case: transparency usually works better there, since it sits on both light and dark tabs. The tab preview in the tool shows both.
+
+## Checking the result
+
+For favicons in Google Search results, [Google's guidelines](https://developers.google.com/search/docs/appearance/favicon-in-search) require a square image of at least 8×8 px and recommend something larger than 48×48 px. Browsers cache favicons for a long time, so check changes in a private window. For choosing between formats and recommended sizes, see [How to make a favicon](/guides/make-favicon/).

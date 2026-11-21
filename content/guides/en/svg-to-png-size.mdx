@@ -3,7 +3,7 @@ title: How to Choose the Size When Converting SVG to PNG
 description: "An SVG has no resolution, so you pick the size when you convert it to PNG. How to keep the result sharp, what happens when the SVG has no size, and common font problems."
 date: 2026-10-20
 tags: [SVG, PNG, resolution]
-related: [svg-to-png, svg-to-jpg, svg-to-ico]
+related: [png-to-ico, png-to-jpg]
 ---
 
 Converting an SVG to PNG raises one question right away: how many pixels wide should the PNG be? An SVG is stored as shapes and curves, not pixels, so it has no original size to fall back on. This page covers how to pick one.
@@ -48,10 +48,8 @@ There is no single right answer, so treat these as first guesses.
 
 - Web logo: about twice the width it is displayed at, for high-density screens
 - App or game icon: whatever the platform's documentation requires (512×512 or 1024×1024, for example)
-- Favicon: a square of 256×256 or less; see the [favicon guide](/guides/make-favicon/)
+- Favicon: a square of 256×256 or less; see the [favicon guide](/guides/make-favicon/). To build a full set of icon sizes from one SVG, use the [favicon and app icon generator](/tools/favicon-generator/)
 
-<ConvertLink to="svg-to-png">Convert SVG to PNG</ConvertLink>
-
-<ConvertLink to="svg-to-jpg">Convert SVG to JPG</ConvertLink>
+To convert an SVG to PNG or JPG, drop it into the [converter on the home page](/) and choose the output format and size.
 
 If you want to go the other way and turn a PNG or similar image into an SVG, read [Converting PNG to SVG: What Works and What Doesn't](/guides/png-to-svg-caveats/) first. That conversion is an estimate, and it has limits.

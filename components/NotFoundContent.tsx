@@ -7,7 +7,7 @@ import { FORMATS } from "@/lib/formats";
 import { DEFAULT_LOCALE, getMessages, isLocale, localePath, pickLocale, type Locale } from "@/lib/i18n";
 import { PAIRS } from "@/lib/seo/pairs";
 
-const POPULAR = ["webp-to-jpg", "heic-to-jpg", "png-to-jpg", "png-to-webp", "svg-to-png"];
+const POPULAR = ["webp-to-jpg", "heic-to-jpg", "png-to-jpg", "jpg-to-png", "png-to-ico"];
 const noop = () => () => {};
 
 /** 404 화면의 언어: 주소의 언어 접두사 → 저장된 선택 → 브라우저 언어 순으로 정한다. */

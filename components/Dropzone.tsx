@@ -11,11 +11,15 @@ interface Props {
   compact?: boolean;
   /** 랜딩 페이지에서 보여줄 입력 형식 안내 (예: "WebP") */
   hintFormat?: string;
+  /** 한 장만 받는 도구: 파일 선택 창에서 여러 장 선택을 막고 "여러 장" 안내를 숨긴다 */
+  single?: boolean;
+  /** 기본 안내(여러 장 동시 변환…) 대신 보여줄 한 줄 */
+  hint?: string;
 }
 
 const ACCEPT = "image/*,.heic,.heif,.tif,.tiff,.avif,.svg,.ico,.bmp";
 
-export default function Dropzone({ onFiles, compact = false, hintFormat }: Props) {
+export default function Dropzone({ onFiles, compact = false, hintFormat, single = false, hint }: Props) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -23,10 +27,11 @@ export default function Dropzone({ onFiles, compact = false, hintFormat }: Props
 
   const emit = useCallback(
     (list: FileList | File[] | null) => {
-      const files = list ? Array.from(list) : [];
+      const all = list ? Array.from(list) : [];
+      const files = single ? all.slice(0, 1) : all;
       if (files.length) onFiles(files);
     },
-    [onFiles],
+    [onFiles, single],
   );
 
   // 클립보드 붙여넣기 (Ctrl+V)
@@ -35,12 +40,12 @@ export default function Dropzone({ onFiles, compact = false, hintFormat }: Props
       const files = Array.from(e.clipboardData?.files ?? []);
       if (files.length) {
         e.preventDefault();
-        onFiles(files);
+        emit(files);
       }
     }
     window.addEventListener("paste", onPaste);
     return () => window.removeEventListener("paste", onPaste);
-  }, [onFiles]);
+  }, [emit]);
 
   function open() {
     inputRef.current?.click();
@@ -99,11 +104,11 @@ export default function Dropzone({ onFiles, compact = false, hintFormat }: Props
         {dragging ? t.dropzone.drop : hintFormat ? t.dropzone.titleFor(hintFormat) : t.dropzone.title}
       </p>
       <p className="text-sm text-muted">{t.dropzone.subtitle}</p>
-      {!compact && <p className="text-xs text-muted">{t.dropzone.hint(MAX_FILE_SIZE_MB)}</p>}
+      {!compact && <p className="text-xs text-muted">{hint ?? (single ? t.dropzone.hintSingle(MAX_FILE_SIZE_MB) : t.dropzone.hint(MAX_FILE_SIZE_MB))}</p>}
       <input
         ref={inputRef}
         type="file"
-        multiple
+        multiple={!single}
         accept={ACCEPT}
         className="hidden"
         tabIndex={-1}

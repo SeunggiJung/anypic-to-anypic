@@ -2,8 +2,9 @@
 title: "Converting PNG to SVG: What Works and What Doesn't"
 description: "How PNG-to-SVG tracing works and where it breaks down, with measured file sizes. Why logos and icons convert well, why photos don't, and how to check the result."
 date: 2026-10-20
+updated: 2026-11-21
 tags: [SVG, PNG, vector, tracing]
-related: [png-to-svg, jpg-to-svg, svg-to-png]
+related: [png-to-svg, png-to-jpg]
 ---
 
 "Turn this PNG into an SVG" sounds like any other format conversion, but it isn't. The principle and the limits come first, so the result doesn't catch you off guard.
@@ -53,7 +54,7 @@ Looking at the images shows things the numbers hide.
 - **Raising the settings doesn't improve the logo.** 32 colors, precise is about 35 times the size of 4 colors, yet the visible quality is about the same.
 - **The gradient shows steps at every setting.** At 4 colors it breaks into large blocks of color, and at 16 and 32 colors into layered patches. The smooth transition never comes back. Here the SVG ended up smaller than the original PNG, but a small file doesn't make the result usable.
 
-These figures apply only to these two images at the settings listed, and they change with the content.
+These figures apply only to these two images at the settings listed, and they change with the content. The photo in the first table's last row is described in [how the measurements were made](/guides/test-method/).
 
 ## Images that work well
 
@@ -97,6 +98,4 @@ If the designer or the tool that made the logo still has the original file (AI, 
 
 <ConvertLink to="png-to-svg">Convert PNG to SVG</ConvertLink>
 
-<ConvertLink to="svg-to-png">Convert SVG to PNG</ConvertLink>
-
-The reverse direction is covered in [Choosing the Resolution for SVG to PNG](/guides/svg-to-png-size/), and the format itself is explained on the [SVG format page](/formats/svg/).
+The reverse direction is covered in [Choosing the Resolution for SVG to PNG](/guides/svg-to-png-size/), and a summary of the SVG format is on the [Image formats compared](/formats/#svg) page.

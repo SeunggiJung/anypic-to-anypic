@@ -27,7 +27,7 @@ export default function SupportedFormats({ lang }: { lang: Locale }) {
               return (
                 <tr key={id}>
                   <th scope="row" className="px-4 py-2 font-bold">
-                    <Link href={localePath(lang, `/formats/${id}/`)} className="hover:text-accent hover:underline">
+                    <Link href={`${localePath(lang, "/formats/")}#${id}`} className="hover:text-accent hover:underline">
                       {f.name}
                     </Link>
                   </th>

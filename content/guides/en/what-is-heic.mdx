@@ -2,6 +2,7 @@
 title: "What Is HEIC, and Why Won't It Open?"
 description: Why iPhones save photos as HEIC, why Windows and the web can't open them, and four fixes, including one that needs no install.
 date: 2026-10-20
+updated: 2026-11-21
 tags: [HEIC, iPhone, Windows]
 related: [heic-to-jpg, heic-to-png]
 ---
@@ -10,9 +11,9 @@ You copied photos from your iPhone to a PC, and they end in `.HEIC`. Double-clic
 
 ## What is HEIC?
 
-HEIC is HEVC (H.265) video compression packaged in a container called HEIF. Since it applies video compression to still photos, it is said to store the same quality in about half the space of a JPG. Apple made it the default camera format with iOS 11 in 2017, largely to save storage on the iPhone.
+HEIC is HEVC (H.265) video compression packaged in a container called HEIF. Since it applies video compression to still photos, it stores the same quality in less space than a JPG. It's often described as "about half the size", but the measurements below found it about 37-39% smaller at equal quality. Apple made it the default camera format with iOS 11 in 2017, largely to save storage on the iPhone.
 
-A HEIC file can hold more than a single photo. Extras such as the short video from a Live Photo or the depth data from Portrait mode can be stored alongside it.
+HEIF is designed to hold more than a single photo, including several images and extra data. The short video of a Live Photo, however, isn't inside the HEIC: when transferred to a PC it usually arrives as a separate `.MOV` file with the same name.
 
 ## Why it won't open on Windows or the web
 
@@ -42,7 +43,7 @@ The screens below show a HEIC file added to this site with JPG (quality 90) sele
 
 ### HEIC file sizes, measured
 
-One thing to say first: the HEIC files used for these measurements **were not made by an iPhone.** They are test files, made by saving two photos taken for this guide (a chicken dish and a dog) as HEIC with libheif (the x265 encoder). The format is the same, but an iPhone's encoder settings may differ. Both photos were scaled down to 1280px on the long side.
+One thing to say first: the HEIC files used for these measurements **were not made by an iPhone.** They are test files, made by saving two photos taken for this guide (a chicken dish and a dog) as HEIC with libheif (the x265 encoder). The format is the same, but an iPhone's encoder settings may differ. Both photos were scaled down to 1280px on the long side. How the test files were made is described in [how the measurements were made](/guides/test-method/).
 
 | Photo | JPG quality 90 | HEIC quality 50 | HEIC quality 70 | HEIC quality 90 |
 | --- | --- | --- | --- | --- |
@@ -90,11 +91,11 @@ If you look at photos on your PC a lot, you can install extensions so File Explo
 
 ## JPG or PNG?
 
-Unless you have a specific reason, go with JPG. Saved as a PNG, the same chicken photo comes to 2.6MB, more than seven times the size of the JPG at quality 90 (343KB). PNG only makes sense if you need a transparent background or want to avoid degradation across many rounds of editing. The [PNG](/formats/png/) and [JPG](/formats/jpg/) pages compare them in more detail.
+Unless you have a specific reason, go with JPG. A photo saved as PNG comes out several times the size of the JPG (see the photo table in [PNG vs JPG](/guides/png-vs-jpg/)). PNG only makes sense if you need a transparent background or want to avoid degradation across many rounds of editing. Summaries of both are under [PNG](/formats/#png) and [JPG](/formats/#jpg) on the [Image formats compared](/formats/) page.
 
 ## What you lose when converting
 
-- The short video and depth data of a Live Photo are not carried over. Only the main photo remains.
+- The result holds a single photo. Any extra data inside the HEIC is not carried over. A Live Photo's video (`.MOV`) is a separate file and isn't converted, so keep it yourself if you want it.
 - EXIF data such as the shooting location (GPS) is removed by default on this site. That also keeps your location from being exposed when you post photos on resale sites or social networks.
 
 Keep the original HEIC files somewhere separate rather than deleting them. If you need another format later, you can convert them again at any time.

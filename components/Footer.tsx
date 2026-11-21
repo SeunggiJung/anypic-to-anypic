@@ -5,6 +5,7 @@ import { SITE_NAME } from "@/lib/site";
 export default function Footer({ lang }: { lang: Locale }) {
   const t = getMessages(lang);
   const links = [
+    ["/tools/", t.nav.tools],
     ["/guides/", t.nav.guides],
     ["/formats/", t.nav.formats],
     ["/about/", t.nav.about],

@@ -14,6 +14,7 @@ import { localePath } from "@/lib/i18n/config";
 import { FORMATS } from "@/lib/formats";
 import { getAllGuides } from "@/lib/guides";
 import { getIndexablePair } from "@/lib/seo/pairs";
+import { TOOLS } from "@/lib/tools";
 
 /** 홈 본문에서 바로 갈 수 있게 하는 조합(색인 대상만 나온다)과 대표 가이드 */
 const POPULAR_PAIRS = [
@@ -22,9 +23,7 @@ const POPULAR_PAIRS = [
   "webp-to-jpg",
   "webp-to-png",
   "heic-to-jpg",
-  "png-to-webp",
-  "jpg-to-webp",
-  "svg-to-png",
+  "heic-to-png",
   "png-to-ico",
   "png-to-svg",
 ];
@@ -91,6 +90,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
       </header>
 
       <Converter />
+
+      <section aria-labelledby="tools-heading" className="mt-14">
+        <h2 id="tools-heading" className="mb-1 text-2xl font-bold">
+          {t.home.toolsTitle}
+        </h2>
+        <p className="mb-4 text-muted">{t.home.toolsLead}</p>
+        <ul className="grid gap-3 sm:grid-cols-2">
+          {TOOLS.map((tool) => (
+            <li key={tool.slug}>
+              <Link
+                href={localePath(lang, `/tools/${tool.slug}/`)}
+                className="block h-full rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
+              >
+                <h3 className="font-bold">{tool.name[lang]}</h3>
+                <p className="mt-1 text-sm text-muted">{tool.summary[lang]}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4">
+          <Link href={localePath(lang, "/tools/")} className="text-accent underline underline-offset-2">
+            {t.home.toolsAll}
+          </Link>
+        </p>
+      </section>
 
       <section aria-labelledby="how-heading" className="mt-14">
         <h2 id="how-heading" className="mb-4 text-2xl font-bold">

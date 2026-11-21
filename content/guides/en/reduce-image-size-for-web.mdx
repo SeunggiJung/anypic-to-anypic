@@ -2,11 +2,12 @@
 title: "Shrink Images for the Web: Size, Format, Quality"
 description: The order of changes that cuts image size the most (dimensions, format, then quality), with measured numbers, and why lowering quality alone falls short.
 date: 2026-10-20
+updated: 2026-11-21
 tags: [web optimization, file size]
-related: [png-to-webp, jpg-to-webp, png-to-jpg]
+related: [png-to-jpg, heic-to-jpg]
 ---
 
-When a page loads slowly or an upload hits a size limit, the usual first move is to drag the quality slider down. Other changes do more, though. The numbers below come from shrinking a smartphone photo (3000×4000, 2.6MB) with this site's converter.
+When a page loads slowly or an upload hits a size limit, the usual first move is to drag the quality slider down. Other changes do more, though. The numbers below come from shrinking a smartphone photo (3000×4000, 2.6MB) with this site's converter. The test photos and the measuring method are described in [How the measurements on this site were made](/guides/test-method/).
 
 ## Step 1: Resize to the size you need
 
@@ -22,17 +23,7 @@ Dropping only the quality to 80 at the original size takes 2.6MB down to 1.4MB. 
 
 ## Step 2: Pick a format that suits the image
 
-Once the size is settled, look at the format. At the same width (1280px) and quality 80, JPG was 345KB and WebP was 223KB, so WebP was about 35% smaller. The table below uses a different photo (a chicken dish, 960×1280) saved in several formats, with quality set to 90 wherever the format has a quality setting.
-
-| Format | File size |
-| --- | --- |
-| WebP | 300KB |
-| JPG | 343KB |
-| GIF | 722KB |
-| PNG | 2.6MB |
-| BMP | 3.5MB |
-
-A photo saved as PNG is more than seven times the size of the JPG, so if your site's photos are PNG, changing the format alone is the easiest win. Logos and screenshots are different. With few colors and some text, PNG is often smaller or about the same, and JPG blurs the lettering. A rule that holds up well: JPG or WebP for photos, PNG or WebP for transparency and simple graphics. [WebP vs JPG](/guides/webp-vs-jpg/) covers the difference between those two in more detail.
+Once the size is settled, look at the format. At the same width (1280px) and quality 80, JPG was 345KB and WebP was 223KB, so WebP was about 35% smaller. With another photo saved in several formats, the PNG came out more than seven times the size of the JPG at quality 90 (the table is in [PNG vs JPG](/guides/png-vs-jpg/)), so if your site's photos are PNG, changing the format alone is the easiest win. Logos and screenshots are different. With few colors and some text, PNG is often smaller or about the same, and JPG blurs the lettering. A rule that holds up well: JPG or WebP for photos, PNG or WebP for transparency and simple graphics. [WebP vs JPG](/guides/webp-vs-jpg/) covers the difference between those two in more detail.
 
 ## Step 3: Adjust quality last
 
@@ -45,7 +36,7 @@ If the file is still too big after resizing and choosing a format, that's when q
 | 80 | 226KB |
 | 60 | 146KB |
 
-Going from 95 to 80 cuts the file by more than half (497KB to 226KB). In an enlarged comparison of a different photo (the dog), JPG 80 was hard to tell from the source by eye; see the enlarged image in [WebP vs JPG](/guides/webp-vs-jpg/). An image full of text looked different: at quality 60 the letter edges smeared (see [PNG vs JPG](/guides/png-vs-jpg/)). These figures come from single photos, so for anything important, check the size and the actual quality on the result screen.
+Going from 95 to 80 cuts the file by more than half (497KB to 226KB). In an enlarged comparison of a different photo (the dog), JPG 80 was hard to tell from the source by eye; see the enlarged image in [WebP vs JPG](/guides/webp-vs-jpg/). An image full of text looked different: at quality 60 the letter edges smeared (see [PNG vs JPG](/guides/png-vs-jpg/)). These figures come from single photos and will differ for others, so for anything important, check the size and the actual quality on the result screen.
 
 <Callout title="Recompress only once">
 Saving a JPG as a JPG again cuts quality a second time. Reduce from the original in a single pass if you can, and avoid shrinking a file that has already been shrunk.
@@ -53,7 +44,11 @@ Saving a JPG as a JPG again cuts quality a second time. Reduce from the original
 
 ## Step 4: Remove information you don't need
 
-Camera photos carry EXIF data such as the device, the time and the location. It adds little to the file size, but it can be sensitive. Results from this site don't include it by default.
+Camera photos carry EXIF data such as the device, the time and the location. It adds little to the file size, but it can be sensitive. Results from this site don't include it by default. To see what an original carries, use the [EXIF viewer and remover](/tools/exif-viewer/).
+
+## When there's a fixed size limit
+
+If the destination sets a limit such as "200 KB or less", the [compress to a target size](/tools/compress-to-size/) tool is faster than repeating the steps above by hand. Pick the target and it lowers quality first, then shrinks the dimensions if that isn't enough, until the result fits.
 
 ## The order at a glance
 
@@ -63,7 +58,5 @@ Camera photos carry EXIF data such as the device, the time and the location. It 
 4. Check the size and actual quality on the result screen.
 
 You can add many files at once, convert them with the same settings and download them as a ZIP.
-
-<ConvertLink to="png-to-webp">Convert PNG to WebP</ConvertLink>
 
 <ConvertLink to="png-to-jpg">Convert PNG to JPG</ConvertLink>

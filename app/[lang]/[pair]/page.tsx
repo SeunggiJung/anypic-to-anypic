@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
 import AdSenseScript from "@/components/AdSenseScript";
 import AdSlot from "@/components/AdSlot";
 import Converter from "@/components/Converter";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import { FORMATS } from "@/lib/formats";
-import { getAllGuides } from "@/lib/guides";
 import { LOCALES, getMessages, isLocale, localePath, type Locale } from "@/lib/i18n";
 import { buildPairContent } from "@/lib/i18n/pairContent";
 import { pageMetadata } from "@/lib/seo/meta";
-import { INDEXABLE_PAIRS, PAIRS, getIndexablePair, getPair, type Pair } from "@/lib/seo/pairs";
+import { INLINE_LINK, type PairTable } from "@/lib/seo/pairLogic";
+import { INDEXABLE_PAIRS, PAIRS, getIndexablePair, getPair } from "@/lib/seo/pairs";
 import { SITE_NAME, absoluteUrl } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -28,28 +29,60 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/[pair]">):
   return pageMetadata(lang, `/${pair.slug}/`, { title: c.title, description: c.description, noindex: !pair.indexable });
 }
 
+/** 문장 속 `[글자](/경로/)`를 언어 접두사가 붙은 링크로 바꾼다 */
+function Rich({ text, lang }: { text: string; lang: Locale }) {
+  const out: ReactNode[] = [];
+  let last = 0;
+  for (const m of text.matchAll(INLINE_LINK)) {
+    const at = m.index ?? 0;
+    if (at > last) out.push(text.slice(last, at));
+    out.push(
+      <Link key={at} href={localePath(lang, m[2])}>
+        {m[1]}
+      </Link>,
+    );
+    last = at + m[0].length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return <>{out}</>;
+}
+
+function Table({ table }: { table: PairTable }) {
+  return (
+    <div className="overflow-x-auto">
+      <table>
+        <caption className="mb-2 text-left text-sm font-semibold">{table.caption}</caption>
+        <thead>
+          <tr>
+            {table.head.map((h) => (
+              <th key={h} scope="col">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row, i) => (
+            <tr key={i}>
+              {row.map((cell, j) =>
+                j === 0 ? (
+                  <th key={j} scope="row" className="font-medium">
+                    {cell}
+                  </th>
+                ) : (
+                  <td key={j}>{cell}</td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const MAX_SAME_FROM = 4;
 const MAX_SAME_TO = 3;
-const MAX_GUIDES = 2;
-
-/** 이 조합과 관련된 가이드: 해당 조합을 직접 연결한 글 먼저, 같은 원본/대상 형식의 조합을 연결한 글 다음 */
-function relatedGuides(lang: Locale, pair: Pair) {
-  const score = (related: string[]) => {
-    if (related.includes(pair.slug)) return 2;
-    return related.some((s) => {
-      const p = getPair(s);
-      return p && (p.from === pair.from || p.to === pair.to);
-    })
-      ? 1
-      : 0;
-  };
-  return getAllGuides(lang)
-    .map((g) => ({ g, s: score(g.related) }))
-    .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
-    .slice(0, MAX_GUIDES)
-    .map((x) => x.g);
-}
 
 export default async function PairPage({ params }: PageProps<"/[lang]/[pair]">) {
   const { lang, pair: slug } = await params;
@@ -60,18 +93,16 @@ export default async function PairPage({ params }: PageProps<"/[lang]/[pair]">) 
   const from = FORMATS[pair.from];
   const to = FORMATS[pair.to];
   const c = buildPairContent(lang, pair);
+  const m = c.measured;
   const path = localePath(lang, `/${pair.slug}/`);
 
-  // 관련 변환: 색인 대상인 조합만, 같은 원본/대상 형식 위주로 6~8개
   const sameFrom = INDEXABLE_PAIRS.filter((p) => p.from === pair.from && p.to !== pair.to).slice(0, MAX_SAME_FROM);
   const sameTo = INDEXABLE_PAIRS.filter((p) => p.to === pair.to && p.from !== pair.from).slice(0, MAX_SAME_TO);
   const reverse = getIndexablePair(`${pair.to}-to-${pair.from}`);
-  const guides = relatedGuides(lang, pair);
   const chip = "inline-block rounded-lg border border-border bg-surface px-3 py-1.5 hover:border-accent hover:text-accent";
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10 sm:py-14">
-      {/* noindex 조합에는 광고 코드를 넣지 않는다 */}
       {pair.indexable && <AdSenseScript />}
       <JsonLd
         data={{
@@ -104,79 +135,113 @@ export default async function PairPage({ params }: PageProps<"/[lang]/[pair]">) 
         <span aria-hidden="true">/</span> <span>{c.h1}</span>
       </nav>
 
-      <header className="mb-8">
+      {/* 첫 화면: 이 조합이 어떤 상황을 위한 페이지인지 → (필요하면) 더 맞는 도구 안내 → 변환기 → 이 조합의 함정 */}
+      <header className="prose-content mb-6">
         <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{c.h1}</h1>
-        <p className="mt-3 text-muted">{t.pair.toolLead(from.name, to.name)}</p>
+        {c.purpose.map((p) => (
+          <p key={p} className="text-muted">
+            <Rich text={p} lang={lang} />
+          </p>
+        ))}
       </header>
+
+      {c.callout && (
+        <aside className="mb-6 rounded-xl border border-accent bg-accent-soft p-4 text-sm leading-relaxed [&_a]:font-semibold [&_a]:text-accent [&_a]:underline">
+          <p className="mb-1 text-base font-bold">{c.callout.title}</p>
+          <p>
+            <Rich text={c.callout.body} lang={lang} />
+          </p>
+        </aside>
+      )}
 
       <Converter initialOutput={pair.to} inputHint={from.name} />
 
-      <article className="prose-content mt-14">
-        {c.lead.map((p) => (
-          <p key={p}>{p}</p>
-        ))}
+      <section
+        aria-labelledby="watch-heading"
+        className="mt-8 rounded-xl border border-border bg-surface p-5 text-sm leading-relaxed [&_a]:text-accent [&_a]:underline"
+      >
+        <h2 id="watch-heading" className="mb-2 text-lg font-bold">
+          {t.pair.watchTitle}
+        </h2>
+        <ul className="list-disc space-y-1.5 pl-5">
+          {c.watchOut.map((w) => (
+            <li key={w}>
+              <Rich text={w} lang={lang} />
+            </li>
+          ))}
+        </ul>
+      </section>
 
-        <h2>{t.pair.vs(from.name, to.name)}</h2>
-        <div className="overflow-x-auto">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{t.pair.colItem}</th>
-                <th scope="col">{from.name}</th>
-                <th scope="col">{to.name}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {c.table.map((row) => (
-                <tr key={row.label}>
-                  <th scope="row" className="font-medium">
-                    {row.label}
-                  </th>
-                  <td>{row.from}</td>
-                  <td>{row.to}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        {/* 형식 소개 문단은 형식 설명 페이지에만 둔다 (조합 페이지마다 같은 문단을 반복하지 않는다) */}
+      <article className="prose-content mt-12">
+        <h2>{t.pair.measuredTitle}</h2>
         <p>
-          {t.pair.learnFormats}{" "}
-          <Link href={localePath(lang, `/formats/${from.id}/`)}>{t.formatPage.h1(from.name)}</Link>
-          {" · "}
-          <Link href={localePath(lang, `/formats/${to.id}/`)}>{t.formatPage.h1(to.name)}</Link>
+          <strong>{t.pair.measuredInput}:</strong> <Rich text={m.input} lang={lang} />
+        </p>
+        <p>
+          <strong>{t.pair.measuredSettings}:</strong> <Rich text={m.settings} lang={lang} />
+        </p>
+        {m.tables.map((tb) => (
+          <Table key={tb.caption} table={tb} />
+        ))}
+        {m.image && (
+          // eslint-disable-next-line @next/next/no-img-element -- 정적 export(images.unoptimized)라 next/image의 이점이 없다
+          <img
+            src={m.image.src}
+            alt={m.image.alt}
+            width={m.image.width}
+            height={m.image.height}
+            loading="lazy"
+            decoding="async"
+            className="my-4 h-auto max-w-full rounded-lg border border-border"
+          />
+        )}
+        <p>
+          <strong>{t.pair.measuredTakeaway}:</strong> <Rich text={m.takeaway} lang={lang} />
+        </p>
+        <p className="text-sm text-muted">
+          {t.pair.measuredNote}: <Rich text={m.note} lang={lang} />
         </p>
 
-        <h2>{t.pair.changesTitle(from.name, to.name)}</h2>
-        {c.changes.map((ch) => (
-          <section key={ch.title}>
-            <h3>{ch.title}</h3>
-            <p>{ch.body}</p>
+        {c.sections.map((s) => (
+          <section key={s.title}>
+            <h2>{s.title}</h2>
+            {s.body.map((b) => (
+              <p key={b}>
+                <Rich text={b} lang={lang} />
+              </p>
+            ))}
           </section>
         ))}
 
-        <h2>{t.pair.whenTitle}</h2>
-        <ul>
-          {c.when.map((w) => (
-            <li key={w}>{w}</li>
-          ))}
-        </ul>
-
-        {c.tips.length > 0 && (
-          <>
-            <h2>{t.pair.tipsTitle(from.name, to.name)}</h2>
-            {c.tips.map((tip) => (
-              <p key={tip}>{tip}</p>
-            ))}
-          </>
-        )}
+        {/* 형식 설명은 /formats/ 한 페이지에 모아 두고 앵커로 연결한다 */}
+        <p>
+          {t.pair.learnFormats} <Link href={localePath(lang, `/formats/#${from.id}`)}>{t.formatPage.h1(from.name)}</Link>
+          {" · "}
+          <Link href={localePath(lang, `/formats/#${to.id}`)}>{t.formatPage.h1(to.name)}</Link>
+        </p>
       </article>
 
       {pair.indexable && <AdSlot name="content" />}
 
       <Faq items={c.faq} heading={t.pair.faqTitle(from.name, to.name)} />
 
-      <section aria-labelledby="related-heading" className="mt-14">
+      <section aria-labelledby="links-heading" className="mt-14">
+        <h2 id="links-heading" className="mb-3 text-xl font-bold">
+          {t.pair.linksTitle}
+        </h2>
+        <ul className="space-y-2 text-sm">
+          {c.links.map((l) => (
+            <li key={l.href}>
+              <Link href={localePath(lang, l.href)} className="font-semibold text-accent hover:underline">
+                {l.label}
+              </Link>
+              <span className="text-muted"> – {l.note}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="related-heading" className="mt-10">
         <h2 id="related-heading" className="mb-3 text-xl font-bold">
           {t.pair.relatedTitle}
         </h2>
@@ -199,20 +264,6 @@ export default async function PairPage({ params }: PageProps<"/[lang]/[pair]">) 
             </li>
           ))}
         </ul>
-        {guides.length > 0 && (
-          <>
-            <h3 className="mb-2 mt-6 text-base font-bold">{t.pair.relatedGuides}</h3>
-            <ul className="flex flex-wrap gap-2 text-sm">
-              {guides.map((g) => (
-                <li key={g.slug}>
-                  <Link href={localePath(lang, `/guides/${g.slug}/`)} className={chip}>
-                    {g.title}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
       </section>
     </div>
   );

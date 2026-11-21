@@ -1,0 +1,58 @@
+---
+title: "EXIF Viewer & Remover – See and Strip GPS Location"
+h1: EXIF viewer & remover
+description: "Shows the camera, date taken and GPS location stored in a photo, then removes the metadata without touching the image data. JPG, PNG and WebP; HEIC is read-only."
+lead: "Drop in a photo to see at once whether it still records which device took it, when, and where. Removing strips only the metadata, with no quality loss, and the new file is read back to confirm nothing is left."
+updated: 2026-11-21
+---
+
+## What the fields mean
+
+EXIF is a small table stored near the start of a photo file. Each entry has a numeric tag; this tool picks out the ones that mean something to a person and shows them in five groups.
+
+- <strong>Location (GPS)</strong>: latitude and longitude are stored as three fractions — degrees, minutes, seconds. 37° 33′ 59.4″ becomes 37 + 33/60 + 59.4/3600 = 37.5665°. South (S) and west (W) values are shown as negative numbers. Altitude, GPS time (UTC) and the compass bearing the camera faced may also be present. When coordinates exist, a red warning box appears. No map is shown, because drawing one would mean sending the coordinates to a map service.
+- <strong>Camera</strong>: make, model and lens. Some cameras also record body and lens serial numbers, which tie photos taken with the same device together.
+- <strong>Capture settings</strong>: date taken, shutter speed (exposure time), aperture (f-number), ISO, focal length, exposure compensation and flash. A suffix like "UTC+09:00" next to the date only appears when the device recorded its time zone.
+- <strong>Image</strong>: width and height as written in EXIF, the orientation flag, the editing software and the modification date.
+- <strong>Other personal details</strong>: fields that can hold a name directly — artist, copyright, camera owner, device name, user comment — plus maker-specific data (MakerNote) and the embedded preview image. The preview is flagged separately because there are known cases of it still showing the full picture after the main image was cropped.
+
+## What is not read, or only partly read
+
+- <strong>MakerNote</strong> is in a different, often undocumented format for each manufacturer, so only its size is shown. It is removed along with the rest of EXIF.
+- <strong>XMP</strong> (Adobe's metadata format) and <strong>IPTC</strong> are listed by presence and size only. XMP can also carry location and edit history, so it is removed in full regardless of content.
+- In <strong>PNG</strong>, EXIF in the eXIf chunk is read; text chunks (tEXt, zTXt, iTXt) and the modification time (tIME) are listed by keyword. In <strong>WebP</strong>, the EXIF chunk is read and an XMP chunk is listed by presence.
+- <strong>HEIC</strong> is read-only. Its EXIF is located through an offset table (iloc), so taking anything out means recalculating that whole table, and a mistake there produces a file that will not open. Removal is therefore not offered. [Converting HEIC to JPG](/heic-to-jpg/) produces a file without EXIF.
+- What is <strong>visible in the photo</strong> — signs, the view from a window, text on paper — is not metadata, and no metadata tool can catch it.
+
+## What "lossless" means here
+
+A JPG file is a chain of segments. EXIF lives in an APP1 segment, Photoshop/IPTC data in APP13 and comments in COM; the picture itself is the compressed data that follows. The tool walks the segment boundaries, drops the metadata segments and joins the remaining bytes unchanged. Nothing is re-compressed, so not a single pixel changes.
+
+- <strong>Removed</strong>: EXIF, XMP, IPTC, comments, multi-picture info (MPF), other APP segments, and anything appended after the end-of-image marker (EOI). Some phones append extra images or their own data after the photo, so that goes too.
+- <strong>Kept</strong>: the colour profile (ICC), the JFIF header and the Adobe colour-transform flag. They are needed to show colours correctly and contain nothing personal.
+
+The result is read back straight away and shown as, for example, "Metadata left: None", and the bytes outside the metadata are compared with the original. A truncated file whose EOI cannot be found is left alone, since there is no reliable way to tell where the image ends.
+
+## The orientation trap
+
+Phones often save a portrait photo in the sensor's landscape layout and write only a note in EXIF saying "rotate 90° clockwise when displaying" (Orientation = 6). Remove that note and the picture is unchanged but the instruction is gone, so the photo appears sideways. Three modes are offered for that reason:
+
+1. <strong>Lossless · keep only the rotation flag (default)</strong>: everything is removed, then a 26-byte EXIF block holding just the rotation value is written back. That value identifies neither the device nor the place. If the value is 1 (normal), nothing is written back.
+2. <strong>Lossless · remove everything</strong>: the rotation value goes too. If any selected photo has one, a warning says it may appear sideways.
+3. <strong>Bake rotation into the pixels and re-save (JPG only)</strong>: the browser redraws the image the way it appears and saves it at quality 92. No metadata remains, but the re-compression costs a little quality and drops the colour profile.
+
+## A check you can repeat
+
+This check uses a <strong>synthetic sample</strong>, not a real photo: a 1200×800 gradient saved as JPG at quality 88, with made-up EXIF injected — make "SampleMaker", model "Phone X1", a serial number, orientation 6, and GPS coordinates of latitude 37.5665, longitude 126.978, altitude 38.5 m. The coordinates were chosen for the test. The file was read and stripped with the same code this tool runs, then both versions were decoded to pixels with a separate image library (sharp) and compared.
+
+| File | Size | Metadata left | Pixels vs original |
+|---|---|---|---|
+| Sample with EXIF | 36,682 bytes | EXIF, 740 bytes (31 tags, incl. GPS) | — |
+| Keep only rotation | 35,978 bytes | One rotation value (36-byte EXIF) | Identical |
+| Remove everything | 35,942 bytes | None | Identical |
+
+The tool converted the GPS fractions to 37.5665 and 126.978 correctly. The "remove everything" output was byte-for-byte the same as the JPG before EXIF was injected (35,942 bytes); the 740 bytes saved are exactly the size of the EXIF segment. Reading the outputs again with the other library showed only orientation 6 in the "keep only rotation" file and no EXIF at all in the "remove everything" file.
+
+Real photos usually carry much larger EXIF because of MakerNote data and embedded previews. The file shrinks by that much; the picture stays the same.
+
+For checking a file in your operating system before posting, and other things to watch for, see [How to remove location data (EXIF) from photos](/guides/remove-photo-location-exif/).

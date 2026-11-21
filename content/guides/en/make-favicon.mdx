@@ -2,8 +2,9 @@
 title: "How to Make a Favicon: ICO, PNG or SVG?"
 description: "Make a website favicon from a single logo image. Covers how to choose between ICO, PNG and SVG, which sizes to use, and the HTML that links it."
 date: 2026-10-20
+updated: 2026-11-21
 tags: [favicon, ICO, website]
-related: [png-to-ico, svg-to-ico, jpg-to-ico]
+related: [png-to-ico]
 ---
 
 A favicon is the small icon in browser tabs, bookmarks and search results. One image is all you need to make it, but the wrong format or size leaves it blurry or missing altogether.
@@ -36,6 +37,10 @@ If you want the favicon to show up in Google Search results, check the requireme
 
 ## Making one on this site
 
+The quickest route is the [favicon and app icon generator](/tools/favicon-generator/). From one image it builds a `favicon.ico` holding 16, 32 and 48 px, a 180 px `apple-touch-icon.png` for iPhone, 192 and 512 px PNGs for Android, a `site.webmanifest` and the HTML tags, all in one ZIP. If only the ICO file is needed, use its "favicon.ico only" download.
+
+The regular converter can also produce a single ICO. The steps are:
+
 1. Upload your logo (PNG, JPG, SVG and so on). The format is detected automatically.
 2. Choose **ICO** as the output. If the original is larger than 256px, it is scaled down to 256px or less with the aspect ratio kept.
 3. To fix the size yourself, pick **Set exact size** in the Size option and enter a square, for example 128×128. An original that isn't square is centered using "Keep ratio + fill the margins".
@@ -43,7 +48,7 @@ If you want the favicon to show up in Google Search results, check the requireme
 
 This site's own favicon was made the same way, by converting an SVG logo to ICO with this converter.
 
-The ICO it produces holds **a single image at one size**. There is no option to bundle several sizes (16, 32, 48 and so on) into one file. Current browsers scale a larger image down themselves, so this is fine in most cases.
+An ICO from the regular converter holds **a single image at one size**. To bundle several sizes such as 16, 32 and 48 px into one file, use the favicon generator above.
 
 ## Linking it in HTML
 
@@ -55,12 +60,10 @@ Add the links to your site's `head`, changing the paths to match where your file
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 ```
 
-`apple-touch-icon` is the icon used when someone adds your site to an iPhone home screen, and a 180×180 PNG is the usual recommendation. Transparent areas can show up black, so use a PNG with a filled background. On this site, save as PNG, set the size to 180×180 and turn on "Fill transparent areas and margins with the background color".
+`apple-touch-icon` is the icon used when someone adds your site to an iPhone home screen, and a 180×180 PNG is the usual recommendation. Transparent areas can show up black, so use a PNG with a filled background. The favicon generator makes this file as a 180 px PNG with the background filled in white. To make it with the converter instead, save as PNG, set the size to 180×180 and turn on "Fill transparent areas and margins with the background color".
 
 ## Checking the result
 
 Browsers cache favicons aggressively, so the old icon may keep showing after you change it. Do a hard refresh or open the site in a private window.
 
-<ConvertLink to="png-to-ico">Convert PNG to ICO</ConvertLink>
-
-<ConvertLink to="svg-to-ico">Convert SVG to ICO</ConvertLink>
+[Open the favicon and app icon generator](/tools/favicon-generator/)

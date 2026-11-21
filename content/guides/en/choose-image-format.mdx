@@ -1,71 +1,88 @@
 ---
-title: "How to Choose an Image Format: A Guide by Use"
-description: "Which of JPG, PNG, WebP, AVIF, GIF, SVG and ICO should you use? Selection rules by purpose, backed by measured file-size comparisons."
+title: How to Choose an Image Format, Situation by Situation
+description: "Upload limits, iPhone photos, website images, text-heavy screenshots, logos, favicons and game assets: which format to save in for each, and what to check."
 date: 2026-10-20
+updated: 2026-11-21
 tags: [image formats, comparison, guide]
-related: [png-to-jpg, jpg-to-webp, png-to-webp]
+related: [heic-to-jpg, png-to-jpg, webp-to-jpg]
 ---
 
-If you aren't sure which format to save an image in, work through the questions and table below. The history and details of each format are on the [Formats](/formats/) pages.
+Rather than memorizing every format's pros and cons, it's faster to start from what you're trying to do. For each common situation, this guide lists only **what to save as, what to check, and where to go next**. Size measurements and zoomed comparisons live in the guides linked from each situation.
 
-## Three questions
+## Two things to check first
 
-1. **Do you need a transparent background?** If so, JPG and BMP are out. Choose among PNG, WebP, GIF, AVIF and SVG.
-2. **Is it a photo or graphics?** For photos, JPG, WebP and AVIF come out smaller. For logos, text and screenshots, PNG stays sharper.
-3. **Where will it be used?** What the recipient can open is the final test. When you aren't sure, JPG or PNG is the safe choice.
+1. **Does the destination set its own rules?** If an upload page says "JPG or PNG only" or "5 MB maximum", that wins over any recommendation below.
+2. **Does the background need to be transparent?** If so, JPG is out; use PNG or WebP. If the original is a JPG on white, changing the format won't make it transparent ([here's why](/guides/jpg-white-background-transparent/)).
 
-## Recommendations by use
+If neither applies, find your situation below.
 
-| Use | Recommended | Why |
-| --- | --- | --- |
-| Sharing ordinary photos, email | JPG | Opens everywhere and is small |
-| Photos on a website | WebP (usually with a JPG fallback) | Smaller at the same quality |
-| Logos, icons, UI images | PNG or SVG | Sharp and supports transparency. SVG doesn't break when enlarged |
-| Screenshots, text-heavy images | PNG | JPG blurs around text |
-| Keeping editing originals | PNG (TIFF for photos too) | Lossless, so re-saving doesn't degrade |
-| Favicons, Windows icons | ICO (or PNG, SVG) | See the [favicon guide](/guides/make-favicon/) |
-| Short moving images | GIF or WebP | GIF plays everywhere; WebP is smaller |
-| Sharing iPhone photos | JPG | HEIC often won't open on Windows or the web |
+## By situation
 
-## How different is the file size?
+### An application or job site wants "200 KB or less"
 
-One photo taken for this guide (chicken dish, 960×1280) was saved in several formats with this site's converter. Formats with a quality setting were set to 90.
+- **Save as**: JPG. Nearly every upload form accepts it.
+- **Do**: reduce the dimensions first, then lower the quality. Why the order matters is in [Reducing Image File Size for the Web](/guides/reduce-image-size-for-web/).
+- **Shortcut**: in [compress to a target size](/tools/compress-to-size/), pick the target and the quality and dimensions are adjusted automatically.
 
-| Format | File size |
-| --- | --- |
-| WebP | 300KB |
-| JPG | 343KB |
-| GIF | 722KB |
-| PNG | 2.6MB |
-| BMP | 3.5MB |
+### Moving iPhone photos (HEIC) to a PC or the web
 
-An image with flat colors and a lot of text ranks differently. The same test on a settings screen drawn for this guide (1280×720) gave this.
+- **Save as**: JPG. It opens right away on Windows and in most upload forms.
+- **Avoid PNG.** A photo saved as PNG becomes several times larger with no gain in quality.
+- **Also check**: whether the location (GPS) is embedded. Converting on this site drops it by default.
+- More: [What Is HEIC and Why Won't It Open?](/guides/what-is-heic/)
 
-| Format | File size |
-| --- | --- |
-| WebP (quality 90) | 24.7KB |
-| GIF | 30.3KB |
-| JPG (quality 90) | 50.6KB |
-| PNG | 88.0KB |
-| BMP | 2.6MB |
+<ConvertLink to="heic-to-jpg">Convert HEIC to JPG</ConvertLink>
 
-GIF came out smaller than JPG here, but it is limited to 256 colors and doesn't suit images with many. Both tables show a single image each, one photo and one drawing.
+### A large lead photo on a website (banner or hero image)
 
-Which format wins depends on the kind of image. For anything important, the most reliable check is to convert it to each candidate and compare the sizes on the result screen. For closer comparisons, see [PNG vs JPG](/guides/png-vs-jpg/) and [WebP vs JPG](/guides/webp-vs-jpg/).
+- **Save as**: WebP. It tends to be smaller than JPG at the same quality. If very old environments matter, keep a JPG as a fallback.
+- **Do**: first scale it to the width it's shown at (about twice that for high-density screens). That saves more than any format change.
+- More: [WebP vs JPG](/guides/webp-vs-jpg/), [Reducing Image File Size for the Web](/guides/reduce-image-size-for-web/)
 
-## What to avoid
+### Text-heavy screenshots, manual captures, tables
 
-- **BMP**: It has no compression, so files are large. Unless old equipment requires it, there is almost no reason to use it.
-- **Saving photos as GIF**: The 256-color limit makes photos coarse, and the files are large too.
-- **Converting JPG to PNG to improve quality**: Information that is already lost doesn't come back.
-- **Re-saving a JPG repeatedly**: Each save adds more degradation. Convert from the original, once.
+- **Save as**: PNG. If the destination accepts WebP, that works well too.
+- **Be careful with JPG.** As quality drops, the edges of small text smear first.
+- More: the zoomed text comparison in [PNG vs JPG](/guides/png-vs-jpg/)
 
-## If you're still not sure
+### A logo or icon used on different backgrounds
 
-If you don't know what the recipient can open and you don't need transparency, choose **JPG**. If you need transparency, choose **PNG**. Convert on this site and check the size of the result. If you don't like it, you can convert again to another format right away.
+- **Save as**: a transparent PNG. If the logo's original SVG (vector) file exists, that's best of all.
+- **If all you have is a JPG on white**: format conversion won't make it transparent. Get the original again or run a separate background removal ([Why a JPG's White Background Stays White in PNG](/guides/jpg-white-background-transparent/)).
+- **Thinking of PNG to SVG?** It's only worthwhile for logos with few colors and clean edges ([Converting PNG to SVG](/guides/png-to-svg-caveats/)).
 
-Turning a PNG or similar image into an SVG is more than a format change. The image is redrawn as shapes, which is an estimate, so it suits only logos and icons. Details are in [Converting PNG to SVG: What Works and What Doesn't](/guides/png-to-svg-caveats/).
+### A website favicon or app icon
+
+- **Save as**: a `favicon.ico` alongside 180, 192 and 512 px PNGs is a common setup.
+- **Shortcut**: the [favicon and app icon generator](/tools/favicon-generator/) builds the files and the HTML tags from one image.
+- More: [How to Make a Favicon](/guides/make-favicon/)
+
+### Game assets (sprites, UI, sets of logos)
+
+- **Save as**: PNG, for transparency and crisp edges. Large backgrounds that need no transparency can be JPG.
+- **Size**: bring a set to one consistent size ([Unifying Image Sizes for Games](/guides/unify-image-size-for-games/)). Tiled or compressed textures have extra size rules ([Do Game Textures Have to Be a Power of Two?](/guides/power-of-two-textures/)).
+- **Pixel art**: ordinary scaling blurs the edges. Scale by whole multiples in the [pixel art upscaler](/tools/pixel-art-upscale/).
+- **Sprite sheets**: [sprite sheet splitter and packer](/tools/sprite-sheet/)
+
+### Sending photos by messenger or email
+
+- **Save as**: JPG. It opens on whatever device the recipient uses. WebP or HEIC may not open on their side.
+
+### A file named .jpg that won't open
+
+- The name (extension) and the real format may differ. How to check the real format from a file's first bytes is in [Does Renaming the Extension Change the Format?](/guides/file-extension-vs-real-format/) This site's converter reads the real format even when the extension is wrong.
+
+### An original you'll edit again later
+
+- **Save as**: a lossless format such as PNG, or keep the original you received.
+- Opening a JPG, editing it and saving it as JPG again costs quality each time. Keep the original separate and export only the finished result in the format you need.
+
+## Choices that are usually worse
+
+- **BMP**: uncompressed, so files are very large. Use it only when old equipment requires it.
+- **GIF for photos**: limited to 256 colors, so photos turn grainy.
+- **JPG to PNG to improve quality**: lost information doesn't come back; only the file size grows.
+
+If you're still unsure, convert to each candidate format once. The result screen shows the size before and after side by side, and you can convert again to another format right away. Each format is summarized on the [Image formats compared](/formats/) page.
 
 <ConvertLink to="png-to-jpg">Convert PNG to JPG</ConvertLink>
-
-<ConvertLink to="jpg-to-webp">Convert JPG to WebP</ConvertLink>

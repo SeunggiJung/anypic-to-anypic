@@ -157,7 +157,7 @@ const LOGO = { name: "logo.png", mimeType: "image/png", buffer: logo };
 {
   const seed = await browser.newPage(); await seed.goto(`${BASE}/ko/`);
   const jpg = Buffer.from(await seed.evaluate(async () => { const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.getContext("2d").fillRect(0, 0, 40, 40); const b = await new Promise((r) => c.toBlob(r, "image/jpeg")); const u = new Uint8Array(await b.arrayBuffer()); let s = ""; u.forEach((x) => (s += String.fromCharCode(x))); return btoa(s); }), "base64"); await seed.close();
-  const page = await browser.newPage(); await page.goto(`${BASE}/ko/jpg-to-svg/`);
+  const page = await browser.newPage(); await page.goto(`${BASE}/ko/png-to-svg/`); // SVG 출력 페이지에 JPG를 올리면 힌트가 나와야 한다 (jpg-to-svg 페이지는 2026-11-21에 없앰)
   await page.locator("input[type=file]").setInputFiles({ name: "x.jpg", mimeType: "image/jpeg", buffer: jpg }); await page.getByText("x.jpg").waitFor();
   check((await page.locator("main").innerText()).includes("JPG·HEIC·TIFF는 사진인 경우가 많습니다"), "JPG를 올리면 '사진인 경우가 많다' 힌트 표시");
   await page.close();

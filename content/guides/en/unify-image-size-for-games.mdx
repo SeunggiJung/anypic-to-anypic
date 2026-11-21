@@ -2,8 +2,9 @@
 title: "Unify Image Sizes for Games: Mixed Sizes in One Pass"
 description: "Bring images of mixed sizes, ratios and formats to one spec, such as transparent 256×256 PNGs, and download a ZIP. Includes batch speed measured on 100 files."
 date: 2026-10-20
+updated: 2026-11-21
 tags: [game development, resize, specs, batch conversion]
-related: [jpg-to-png, webp-to-png, png-to-ico, png-to-webp]
+related: [jpg-to-png, webp-to-png, png-to-ico]
 ---
 
 I once had to bring 78 logos for a game to the same size and format. They came from different sources, so sizes and formats varied, and the wide logos had to keep their proportions and sit in the center. Instead of opening each file to match the canvas size, I built this converter to handle them in one pass, and I used it for that job. This guide lays out what that job needed.
@@ -15,7 +16,7 @@ Images pulled from several places into one project rarely match. A 512×512 PNG 
 Settle three things before converting and the rest is easier.
 
 - **Format**: Use PNG (or WebP) for characters, icons and UI images that need transparency. Use JPG for backgrounds and photos that don't need it and where file size matters.
-- **Size**: Pick by purpose, such as 256×256 for icons and 64×64 for tiles. Many engines recommend power-of-two sizes (64, 128, 256, 512, 1024), and block-compressed textures often require multiples of 4. Check your engine's documentation.
+- **Size**: Pick by purpose, such as 256×256 for icons and 64×64 for tiles. The Unity and Godot manuals recommend power-of-two sizes (64, 128, 256, 512, 1024) but don't require them, and block-compressed textures need dimensions that are multiples of 4. The sources and a hands-on check are in [Do Game Textures Have to Be a Power of Two?](/guides/power-of-two-textures/)
 - **Originals with a different ratio**: Choose one of the fit methods below. This choice does the most to decide how the result looks.
 
 ## Steps
@@ -68,7 +69,7 @@ This is the result screen the converter showed.
 | TIDE | 512×512 JPG, 13.6KB | 21.4KB | **The white background stayed.** |
 | VOLT | 96×96 WebP, 1.4KB | 43.8KB | **The edges turned blurry because it was enlarged.** |
 
-- **A JPG's white background doesn't become transparent.** The converter only keeps already-transparent areas transparent. A JPG has no transparency to begin with; its background is solid white, so the white stays part of the image after conversion to PNG. If you need a transparent background, find a transparent PNG original or run the image through a background-removal tool.
+- **A JPG's white background doesn't become transparent.** The converter only keeps already-transparent areas transparent. A JPG has no transparency to begin with; its background is solid white, so the white stays part of the image after conversion to PNG. If you need a transparent background, find a transparent PNG original or run the image through a background-removal tool. Why simply erasing the white leaves a fringe is measured in [Why a JPG's White Background Stays White in PNG](/guides/jpg-white-background-transparent/).
 - **Enlarging a small original blurs it.** Taking 96×96 up to 256×256 doesn't create detail that wasn't there.
 - **File size doesn't always drop.** In this sample only NOVA got smaller and the rest grew. Enlarging a small image and saving it as PNG makes the file especially large. The size of each file is shown on the result screen.
 
@@ -105,7 +106,7 @@ Speed varies a lot with the PC and browser. Batches larger than 100 were not mea
 
 ## Pixel art
 
-Ordinary scaling interpolates smoothly between pixels. That suits photos, but enlarging pixel art this way smears the edges and the pixel look disappears. Turn on **"Pixel art: scale without smoothing"** instead. It enlarges the pixels as they are, with no interpolation, so edges stay sharp. It looks cleanest at a **whole-number scale**, such as 16×16 to 64×64. At other scales, some pixels can end up wider than others.
+Ordinary scaling interpolates smoothly between pixels. That suits photos, but enlarging pixel art this way smears the edges and the pixel look disappears. Turn on **"Pixel art: scale without smoothing"** instead. It enlarges the pixels as they are, with no interpolation, so edges stay sharp. It looks cleanest at a **whole-number scale**, such as 16×16 to 64×64. At other scales, some pixels can end up wider than others. For whole-number scaling only (2×, 4×, 8×) with a list of the colors used, there's a separate [pixel art upscaler](/tools/pixel-art-upscale/).
 
 <Callout title="Enlarging doesn't add resolution">
 Stretching a small image doesn't create detail that wasn't there. If you plan to use a photo or illustration large, shrink it from the largest original you have. SVG is the exception: as a vector, it is drawn sharply at the target size.
@@ -125,10 +126,8 @@ The format, size, fit method, position and other options you used last are remem
 - Cropping only lets you choose the alignment position (nine cells). You can't pick an arbitrary region of the image to crop.
 - Each file can be up to **50MB**. There is no limit on the number of files, but browser memory is finite, so a very large batch can run slower than the measurements above. For sizes that weren't measured (several hundred files or more), splitting the batch is safer.
 - If HEIC files are in the batch, the first one takes a few extra seconds while the decoder downloads. Large TIFFs and very large images can fail for lack of memory. A failed file is flagged in the list and the others are unaffected.
-- Animated GIF and WebP files convert only their first frame. A sprite sheet (many frames in one image) is treated as a single image, so choose the size with the frame scale in mind.
+- Animated GIF and WebP files convert only their first frame. This converter treats a sprite sheet (many frames in one image) as a single image, so choose the size with the frame scale in mind. To cut a sheet into frames or pack several images into one sheet, use the [sprite sheet splitter and packer](/tools/sprite-sheet/).
 
 <ConvertLink to="jpg-to-png">Convert JPG to PNG</ConvertLink>
 
 <ConvertLink to="webp-to-png">Convert WebP to PNG</ConvertLink>
-
-<ConvertLink to="png-to-webp">Convert PNG to WebP</ConvertLink>
