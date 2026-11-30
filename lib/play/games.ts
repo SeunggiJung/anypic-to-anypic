@@ -1,8 +1,8 @@
 import type { Locale } from "../i18n/config";
 
-/** 1차 게임 (2026-12). 2차(photo-color, pixel-fill)는 재료가 준비되면 같은 틀에 추가한다 */
-export type GameSlug = "color-mix" | "hex-guess" | "gradient-sort";
-export const GAME_SLUGS: readonly GameSlug[] = ["color-mix", "hex-guess", "gradient-sort"];
+/** 1차 3종 + 2차 2종(사진·도트 재료는 scripts/build-play-assets.ts) */
+export type GameSlug = "color-mix" | "hex-guess" | "gradient-sort" | "photo-color" | "pixel-fill";
+export const GAME_SLUGS: readonly GameSlug[] = ["color-mix", "hex-guess", "gradient-sort", "photo-color", "pixel-fill"];
 
 export interface GameInfo {
   slug: GameSlug;
@@ -35,12 +35,22 @@ export const GAMES: GameInfo[] = [
       en: "Swap the shuffled tiles back into a smooth gradient.",
     },
   },
-];
-
-/** 허브에 '준비 중'으로만 보여 주는 2차 게임 */
-export const UPCOMING: Array<{ slug: string; name: Record<Locale, string> }> = [
-  { slug: "photo-color", name: { ko: "사진 속 색 찾기", en: "Find the Color" } },
-  { slug: "pixel-fill", name: { ko: "도트 빈칸 채우기", en: "Pixel Fill" } },
+  {
+    slug: "photo-color",
+    name: { ko: "사진 속 색 찾기", en: "Find the Color" },
+    summary: {
+      ko: "오늘의 사진에서 주어진 색 세 가지가 있는 곳을 찾아 눌러 보세요.",
+      en: "Find where three given colors appear in today's photo and tap them.",
+    },
+  },
+  {
+    slug: "pixel-fill",
+    name: { ko: "도트 빈칸 채우기", en: "Pixel Fill" },
+    summary: {
+      ko: "도트 그림에서 빠진 색을 보기 네 개 중에서 골라 보세요. 하루 다섯 문제.",
+      en: "Pick the missing color of a pixel-art sprite from four swatches. Five a day.",
+    },
+  },
 ];
 
 export function getGame(slug: string): GameInfo | undefined {

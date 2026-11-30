@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { localePath, type Locale } from "@/lib/i18n";
 import { msUntilNextPuzzle } from "@/lib/play/daily";
-import { GAMES, UPCOMING, type GameSlug } from "@/lib/play/games";
+import { GAMES, type GameSlug } from "@/lib/play/games";
 import { loadStore, streak, type GameResult } from "@/lib/play/storage";
 import { getPlayStrings } from "./strings";
 import { useDaily } from "./useDaily";
@@ -16,6 +16,8 @@ function resultText(lang: Locale, slug: GameSlug, r: GameResult): string {
   if (r.score === null) return s.failed;
   if (slug === "color-mix") return s.score(r.score);
   if (slug === "hex-guess") return s.solvedIn(r.score);
+  if (slug === "photo-color") return s.score(r.score);
+  if (slug === "pixel-fill") return s.correctOf(r.score, 5);
   return s.swaps(r.score);
 }
 
@@ -64,13 +66,6 @@ export default function Hub({ lang }: { lang: Locale }) {
             </li>
           );
         })}
-        {UPCOMING.map((g) => (
-          <li key={g.slug}>
-            <div className="h-full rounded-xl border border-dashed border-border p-5 text-muted">
-              <span className="font-bold">{g.name[lang]}</span> <span className="text-sm">· {s.comingSoon}</span>
-            </div>
-          </li>
-        ))}
       </ul>
     </section>
   );
