@@ -296,6 +296,17 @@ export const ko = {
   /** 옛 형식별 페이지(/formats/<id>/)는 /formats/#<id>로 통합됨. 조합 페이지 링크 문구로 h1만 남김 */
   formatPage: {
     h1: (name: string) => `${name} 형식이란?`,
+    facts: "기본 정보",
+    factExtensions: "확장자",
+    factMime: "MIME 형식",
+    factYear: "처음 나온 해",
+    factCompression: "압축",
+    factTransparency: "투명 배경",
+    factAnimation: "애니메이션",
+    factBrowser: "브라우저에서 바로 보기",
+    factOnSite: "이 사이트의 변환기",
+    more: (name: string) => `${name} 자세히 보기`,
+    others: "다른 형식 설명",
   },
   guides: {
     metaTitle: "이미지 가이드 – 형식·변환·용량 줄이기",

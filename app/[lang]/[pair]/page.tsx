@@ -7,7 +7,7 @@ import AdSlot from "@/components/AdSlot";
 import Converter from "@/components/Converter";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
-import { FORMATS } from "@/lib/formats";
+import { FORMATS, formatHref } from "@/lib/formats";
 import { LOCALES, getMessages, isLocale, localePath, type Locale } from "@/lib/i18n";
 import { buildPairContent } from "@/lib/i18n/pairContent";
 import { pageMetadata } from "@/lib/seo/meta";
@@ -215,9 +215,9 @@ export default async function PairPage({ params }: PageProps<"/[lang]/[pair]">) 
 
         {/* 형식 설명은 /formats/ 한 페이지에 모아 두고 앵커로 연결한다 */}
         <p>
-          {t.pair.learnFormats} <Link href={localePath(lang, `/formats/#${from.id}`)}>{t.formatPage.h1(from.name)}</Link>
+          {t.pair.learnFormats} <Link href={localePath(lang, formatHref(from.id))}>{t.formatPage.h1(from.name)}</Link>
           {" · "}
-          <Link href={localePath(lang, `/formats/#${to.id}`)}>{t.formatPage.h1(to.name)}</Link>
+          <Link href={localePath(lang, formatHref(to.id))}>{t.formatPage.h1(to.name)}</Link>
         </p>
       </article>
 

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import AdSenseScript from "@/components/AdSenseScript";
 import JsonLd from "@/components/JsonLd";
 import type { FormatLink, FormatsPageText } from "@/lib/formatText";
-import { FORMAT_IDS, FORMATS } from "@/lib/formats";
+import { FORMAT_IDS, FORMATS, hasFormatDetail } from "@/lib/formats";
 import { getGuide } from "@/lib/guides";
 import { LOCALES, getMessages, isLocale, localePath, type Locale } from "@/lib/i18n";
 import { FORMATS_PAGE as FORMATS_PAGE_EN } from "./text.en";
@@ -303,6 +303,13 @@ export default async function FormatsPage({ params }: PageProps<"/[lang]/formats
               {s.body.map((b) => (
                 <p key={b}>{b}</p>
               ))}
+              {hasFormatDetail(id) && (
+                <p>
+                  <Link href={localePath(lang, `/formats/${id}/`)} className="font-bold">
+                    {t.formatPage.more(f.name)} →
+                  </Link>
+                </p>
+              )}
               {related.length > 0 && (
                 <ul>
                   {related.map((l) => (

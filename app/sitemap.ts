@@ -4,6 +4,8 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_META, localePath, type Locale } from "@
 import { INDEXABLE_PAIRS } from "@/lib/seo/pairs";
 import { absoluteUrl } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
+import { getFormatContent } from "@/lib/formatContent";
+import { FORMAT_DETAIL_IDS } from "@/lib/formats";
 
 export const dynamic = "force-static";
 
@@ -24,6 +26,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...TOOLS.map((tool) => ({ path: `/tools/${tool.slug}/`, priority: 0.8 })),
     ...INDEXABLE_PAIRS.map((p) => ({ path: `/${p.slug}/`, priority: 0.8 })),
     { path: "/formats/", priority: 0.6 },
+    ...FORMAT_DETAIL_IDS.map((id) => ({
+      path: `/formats/${id}/`,
+      priority: 0.6,
+      lastModified: Object.fromEntries(LOCALES.map((l) => [l, getFormatContent(l, id).updated])) as Partial<Record<Locale, string>>,
+    })),
     { path: "/guides/", priority: 0.7 },
     ...[...new Set(allGuideParams().map((g) => g.slug))].map((slug) => ({
       path: `/guides/${slug}/`,

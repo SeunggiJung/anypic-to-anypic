@@ -294,6 +294,17 @@ export const en: Messages = {
   /** The old per-format pages (/formats/<id>/) were merged into /formats/#<id>. Only h1 is kept, as link text on pair pages */
   formatPage: {
     h1: (name: string) => `What is the ${name} format?`,
+    facts: "Key facts",
+    factExtensions: "Extensions",
+    factMime: "MIME type",
+    factYear: "First released",
+    factCompression: "Compression",
+    factTransparency: "Transparency",
+    factAnimation: "Animation",
+    factBrowser: "Shows directly in browsers",
+    factOnSite: "This site's converter",
+    more: (name: string) => `More about ${name}`,
+    others: "Other format explainers",
   },
   guides: {
     metaTitle: "Image guides – formats, conversion and file size",

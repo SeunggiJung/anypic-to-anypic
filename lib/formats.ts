@@ -99,6 +99,19 @@ export const TRAITS: Record<FormatId, { appSupport: number; photoSize: number | 
 
 export const FORMAT_IDS = Object.keys(FORMATS) as FormatId[];
 
+/** 독립 설명 페이지(/<lang>/formats/<id>/)가 있는 형식. 나머지는 /formats/#<id> 섹션만 있다 */
+export const FORMAT_DETAIL_IDS = ["bmp", "tiff", "avif", "ico", "svg"] as const satisfies readonly FormatId[];
+export type FormatDetailId = (typeof FORMAT_DETAIL_IDS)[number];
+
+export function hasFormatDetail(id: string): id is FormatDetailId {
+  return (FORMAT_DETAIL_IDS as readonly string[]).includes(id);
+}
+
+/** 형식 설명으로 가는 경로 (언어 접두사 없이): 상세 페이지가 있으면 그쪽, 없으면 비교 페이지의 섹션 */
+export function formatHref(id: FormatId): string {
+  return hasFormatDetail(id) ? `/formats/${id}/` : `/formats/#${id}`;
+}
+
 export const INPUT_FORMATS = FORMAT_IDS.filter((id) => FORMATS[id].input);
 export const OUTPUT_FORMATS = FORMAT_IDS.filter((id) => FORMATS[id].output);
 

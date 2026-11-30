@@ -230,43 +230,24 @@
 /en/svg-to-ico /en/tools/favicon-generator/ 301
 
 # 형식 설명 페이지 10개를 /formats/ 한 페이지로 통합 (2026-11-21). 옛 주소는 해당 형식 섹션(#id)으로 301.
+# 2026-11-30: BMP·TIFF·AVIF·ICO·SVG는 독립 페이지로 복원(리다이렉트 없음), HEIC는 전용 가이드로.
 /ko/formats/png/ /ko/formats/#png 301
 /ko/formats/png /ko/formats/#png 301
 /ko/formats/jpg/ /ko/formats/#jpg 301
 /ko/formats/jpg /ko/formats/#jpg 301
 /ko/formats/webp/ /ko/formats/#webp 301
 /ko/formats/webp /ko/formats/#webp 301
-/ko/formats/avif/ /ko/formats/#avif 301
-/ko/formats/avif /ko/formats/#avif 301
 /ko/formats/gif/ /ko/formats/#gif 301
 /ko/formats/gif /ko/formats/#gif 301
-/ko/formats/bmp/ /ko/formats/#bmp 301
-/ko/formats/bmp /ko/formats/#bmp 301
-/ko/formats/ico/ /ko/formats/#ico 301
-/ko/formats/ico /ko/formats/#ico 301
-/ko/formats/tiff/ /ko/formats/#tiff 301
-/ko/formats/tiff /ko/formats/#tiff 301
 /ko/formats/heic/ /ko/guides/what-is-heic/ 301
 /ko/formats/heic /ko/guides/what-is-heic/ 301
-/ko/formats/svg/ /ko/formats/#svg 301
-/ko/formats/svg /ko/formats/#svg 301
 /en/formats/png/ /en/formats/#png 301
 /en/formats/png /en/formats/#png 301
 /en/formats/jpg/ /en/formats/#jpg 301
 /en/formats/jpg /en/formats/#jpg 301
 /en/formats/webp/ /en/formats/#webp 301
 /en/formats/webp /en/formats/#webp 301
-/en/formats/avif/ /en/formats/#avif 301
-/en/formats/avif /en/formats/#avif 301
 /en/formats/gif/ /en/formats/#gif 301
 /en/formats/gif /en/formats/#gif 301
-/en/formats/bmp/ /en/formats/#bmp 301
-/en/formats/bmp /en/formats/#bmp 301
-/en/formats/ico/ /en/formats/#ico 301
-/en/formats/ico /en/formats/#ico 301
-/en/formats/tiff/ /en/formats/#tiff 301
-/en/formats/tiff /en/formats/#tiff 301
 /en/formats/heic/ /en/guides/what-is-heic/ 301
 /en/formats/heic /en/guides/what-is-heic/ 301
-/en/formats/svg/ /en/formats/#svg 301
-/en/formats/svg /en/formats/#svg 301
