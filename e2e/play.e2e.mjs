@@ -76,10 +76,53 @@ await page.locator("[data-result]").waitFor({ timeout: 5000 });
 check((await root("gradient-sort").getAttribute("data-finished")) === "1", "그라데이션: 키보드만으로 완성");
 check(/최소/.test(await page.locator("[data-result]").innerText()), "그라데이션: 최소 횟수 표시");
 
-// ---- 허브: 세 게임 끝, 연속 1일
+// ---- 사진 속 색 찾기: 정답 좌표를 화면 크기에 맞춰 누름, 한 번 누른 뒤 새로 고침 → 2번째 색부터
+async function tapTarget(k) {
+  const targets = (await root("photo-color").getAttribute("data-targets")).split(";").map((p) => p.split(",").map(Number));
+  const img = page.locator("[data-photo]");
+  await img.waitFor();
+  await page.waitForFunction(() => document.querySelector("[data-photo]")?.complete);
+  const box = await img.boundingBox();
+  const natural = await img.evaluate((el) => el.naturalWidth);
+  const [x, y] = targets[k];
+  await page.mouse.click(box.x + ((x + 0.5) * box.width) / natural, box.y + ((y + 0.5) * box.width) / natural);
+}
+await openGame("photo-color");
+await tapTarget(0);
+await page.waitForFunction(() => document.querySelector('[data-game-root="photo-color"]')?.getAttribute("data-step") === "1");
+await page.reload({ waitUntil: "load" });
+await page.waitForFunction(() => document.querySelector('[data-game-root="photo-color"]')?.getAttribute("data-ready") === "1");
+check((await root("photo-color").getAttribute("data-step")) === "1", "사진: 새로 고쳐도 2번째 색부터");
+await tapTarget(1);
+await page.waitForFunction(() => document.querySelector('[data-game-root="photo-color"]')?.getAttribute("data-step") === "2");
+await tapTarget(2);
+await page.locator("[data-result]").waitFor();
+const photoTotal = Number(await root("photo-color").getAttribute("data-total"));
+check(photoTotal >= 270, `사진: 정답 위치를 누르면 거의 만점 (${photoTotal}/300)`);
+check((await page.locator("[data-photo-credit]").innerText()).includes("CC0"), "사진: 출처·라이선스 표시");
+
+// ---- 도트 빈칸 채우기: 2문제 맞히고 새로 고침 → 3번째부터, 5/5
+async function answerPixel() {
+  const idx = await root("pixel-fill").getAttribute("data-answer-index");
+  await page.click(`[data-choice="${idx}"]`);
+  const next = page.locator('[data-action="next"]');
+  if (await next.count()) await next.click();
+}
+await openGame("pixel-fill");
+await answerPixel();
+await answerPixel();
+await page.reload({ waitUntil: "load" });
+await page.waitForFunction(() => document.querySelector('[data-game-root="pixel-fill"]')?.getAttribute("data-ready") === "1");
+check((await root("pixel-fill").getAttribute("data-q")) === "2", "도트: 새로 고쳐도 3번째 그림부터");
+for (let i = 0; i < 3; i++) await answerPixel();
+await page.locator("[data-result]").waitFor();
+check((await page.locator("[data-result]").innerText()).includes("5/5"), "도트: 5/5 맞힘");
+check((await page.locator("[data-pixel-credit]").innerText()).includes("Kenney"), "도트: 출처 표시");
+
+// ---- 허브: 다섯 게임 끝, 연속 1일
 await page.goto(`${SITE}/ko/play/`, { waitUntil: "load" });
 await page.locator('[data-hub] [data-streak]').waitFor();
-check((await page.locator('[data-hub] [data-done="1"]').count()) === 3, "허브: 세 게임 모두 끝남 표시");
+check((await page.locator('[data-hub] [data-done="1"]').count()) === 5, "허브: 다섯 게임 모두 끝남 표시");
 check((await page.locator("[data-hub] [data-streak]").getAttribute("data-streak")) === "1", "허브: 연속 1일");
 
 // ---- 연습 모드는 기록을 바꾸지 않음

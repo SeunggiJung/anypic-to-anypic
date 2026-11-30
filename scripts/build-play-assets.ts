@@ -172,7 +172,10 @@ async function main() {
     while (dayTiles.length < 5) {
       const t = tiles[Math.floor(rand() * tiles.length)];
       if (used.has(t.id)) continue;
-      const options = t.palette.map((p, i) => ({ p, i })).filter(({ p }) => p.count >= 6);
+      const opaque = t.palette.reduce((sum, x) => sum + x.count, 0);
+      // 6픽셀 이상 쓰였지만 그림의 35% 이하인 색만 숨긴다(주변 픽셀이 힌트가 되도록)
+      const options = t.palette.map((p, i) => ({ p, i })).filter(({ p }) => p.count >= 6 && p.count / opaque <= 0.35);
+      if (options.length === 0) continue;
       const { p, i } = options[Math.floor(rand() * options.length)];
       const choices = makeChoices(p.hex, t.palette.map((x) => x.hex), rand);
       if (!choices) continue;

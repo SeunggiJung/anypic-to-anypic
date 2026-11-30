@@ -1,0 +1,43 @@
+---
+title: "Find the Color – Spot Three Colors in Today's Photo"
+h1: Find the Color
+description: "A daily photo and three color swatches taken from it. Tap where each color appears; your tap is scored by how close the color there is. Public-domain photos."
+lead: "Three swatches, one photo. Each color comes from somewhere in the picture. Find it and tap."
+updated: 2026-11-30
+---
+
+## How to play
+
+The swatch above the photo shows the color to find. Tap the spot in the photo where you think it comes from. The game averages a small 5 × 5 pixel patch around your tap and compares that with the target, so you don't need to hit an exact pixel, just the right area. Each swatch gets one tap, then the next one appears. After the third, the photo shows where each color was taken from and where you tapped.
+
+Every tap scores 0 to 100 with the same formula as Color Mix, `100 − 2 × ΔE00`, so a total of 300 is perfect. Everyone gets the same photo and the same three colors on a given puzzle number.
+
+## Why the colors are harder to spot than they look
+
+A photo of a red apple contains hundreds of reds. Light falling on a curved surface makes one side bright and saturated, the other side dark and brownish, and a reflection near white. Our eyes read all of them as "red apple" because the brain corrects for lighting, but the pixel values are very different. The game picks its colors from patches where the surrounding area is fairly even, so a near miss still scores well, but the shade you're looking for is often not the one you first expect.
+
+This is the same thing an eyedropper tool in an image editor runs into. Sampling a single pixel from a photo picks up noise and compression artifacts; most editors let you average a 3 × 3 or 5 × 5 area instead, which is what this game does.
+
+## Where the photos come from
+
+All photos are dedicated to the public domain under CC0 by their photographers, found through Openverse, and the photo's title, author and source are linked under each puzzle. Photos with people, trademarks, characters or other people's artwork were left out. Each was scaled to 960 pixels on the long side and saved as WebP with no metadata.
+
+## FAQ
+
+### Why did a tap right on the color score less than 100?
+
+The target is the average of a 5 × 5 patch. If your tap lands a few pixels off, the patch includes slightly different shades. Scores of 90 and up mean the colors are very close.
+
+### Can I zoom in?
+
+On a phone, the browser's pinch zoom works; taps still map to the right spot in the photo.
+
+### Do the photos repeat?
+
+A photo returns after the whole set has been used, but with a different set of three colors, chosen from up to nine candidates prepared for each photo.
+
+## Related
+
+- [Color Mix](/play/color-mix/)
+- [What is an AVIF file? (color subsampling)](/formats/avif/)
+- [Removing photo location data](/guides/remove-photo-location-exif/)

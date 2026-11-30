@@ -55,6 +55,9 @@ describe("2차 게임 재료·출제표", () => {
         expect(t, q.tile).toBeDefined();
         const answer = t.palette[q.color];
         expect(answer.count).toBeGreaterThanOrEqual(6);
+        // 빈칸이 그림 대부분이면 주변에서 힌트를 얻을 수 없다
+        const opaque = t.palette.reduce((a, p) => a + p.count, 0);
+        expect(answer.count / opaque, q.tile).toBeLessThanOrEqual(0.35);
         expect(q.choices.length).toBe(4);
         expect(q.choices.filter((c) => c === answer.hex).length).toBe(1);
         const wrong = q.choices.filter((c) => c !== answer.hex);

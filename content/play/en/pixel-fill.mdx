@@ -1,0 +1,47 @@
+---
+title: "Pixel Fill – Pick the Missing Color in Pixel Art"
+h1: Pixel Fill
+description: "Five pixel-art sprites a day, each missing one color shown as a checkerboard. Choose the right color from four close swatches. Uses CC0 art by Kenney."
+lead: "One color has been taken out of each sprite. Pick the swatch that puts it back."
+updated: 2026-11-30
+---
+
+## How to play
+
+Each sprite is shown eight times larger so every pixel is visible. The pixels of one color are replaced with a gray checkerboard. Below are four swatches: the original color and three close imitations. Pick one; the sprite is redrawn with your choice and the answer is revealed. Five sprites a day, and your score is how many you got right.
+
+The wrong swatches are generated to be similar, between 6 and 20 apart in CIEDE2000, so they are clearly different side by side but believable in context. None of them is a color that already appears elsewhere in the sprite.
+
+## Why pixel art uses so few colors
+
+Early consoles and home computers could only show a handful of colors per sprite, often three plus transparency, chosen from a fixed system palette. Artists worked around the limit by picking shades carefully: a highlight, a midtone and a shadow that read clearly at tiny sizes. Modern pixel art usually keeps a small palette on purpose, because a limited set of colors makes a piece look coherent and keeps edges crisp.
+
+That's why one missing color matters so much. In a 16 × 16 sprite with five colors, each color does a specific job, and a swatch that is slightly too warm or too light breaks the shading.
+
+## Pixel art and file formats
+
+Pixel art should be saved as PNG (or GIF for animation): lossless formats keep every pixel exactly. A single save as JPG smears the edges and adds new in-between colors, and enlarging it with normal smoothing blurs it further. To scale sprites up for a game or a store page, use whole-number factors with nearest-neighbor sampling, which is what this game does on screen.
+
+## Where the sprites come from
+
+The sprites are from Kenney's Pixel Platformer, Tiny Town and Tiny Dungeon packs, released under CC0. Only sprites with at least four solid colors were used, and each puzzle hides a color that covers at least six pixels.
+
+## FAQ
+
+### The choices all look the same on my screen.
+
+Look at the pixels around the checkerboard rather than the swatches alone: the right color usually continues the light-to-dark steps of its neighbors. Screen brightness and night modes make close colors harder to tell apart.
+
+### Can I go back to a sprite?
+
+No. Each answer is final, but the next sprite appears right away.
+
+### Is this the same tool as the pixel-art upscaler?
+
+The on-screen enlargement uses the same idea: whole-number scaling with nearest-neighbor sampling. The upscaler does it for your own images and saves the result.
+
+## Related
+
+- [Pixel art upscaler](/tools/pixel-art-upscale/)
+- [Sprite sheet tool](/tools/sprite-sheet/)
+- [What is a BMP file? (bit depth and palettes)](/formats/bmp/)

@@ -296,7 +296,7 @@ export const en: Messages = {
   play: {
     others: "Other games",
     homeTitle: "Daily color games",
-    homeLead: "Three one-minute color puzzles with a new one every day. Records stay in your browser.",
+    homeLead: "Five one-minute color puzzles with a new one every day. Records stay in your browser.",
     homeCta: "Play today's puzzles",
   },
   formatPage: {

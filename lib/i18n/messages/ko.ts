@@ -298,7 +298,7 @@ export const ko = {
   play: {
     others: "다른 게임",
     homeTitle: "오늘의 색 맞추기",
-    homeLead: "매일 새 문제가 나오는 1~2분짜리 색 게임 세 가지. 기록은 브라우저에만 남습니다.",
+    homeLead: "매일 새 문제가 나오는 1~2분짜리 색 게임 다섯 가지. 기록은 브라우저에만 남습니다.",
     homeCta: "게임 하러 가기",
   },
   formatPage: {
