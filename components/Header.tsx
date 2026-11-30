@@ -13,7 +13,7 @@ export default function Header({ lang }: { lang: Locale }) {
           <Logo />
         </Link>
         <nav aria-label={t.nav.main}>
-          <ul className="flex items-center gap-4 text-sm font-medium sm:gap-5">
+          <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 whitespace-nowrap text-sm font-medium sm:gap-x-5">
             <li>
               <Link href={localePath(lang, "/tools/")} className="hover:text-accent">
                 {t.nav.tools}
