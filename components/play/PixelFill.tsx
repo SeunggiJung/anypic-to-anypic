@@ -17,8 +17,10 @@ const isState = (v: unknown): v is { answers: number[] } => !!v && isAnswers((v 
 function Sprite({ tile, fill }: { tile: DayData["tiles"][number]; fill: string | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
+    let cancelled = false;
     const img = new Image();
     img.onload = () => {
+      if (cancelled) return;
       const src = document.createElement("canvas");
       src.width = tile.size;
       src.height = tile.size;
@@ -52,6 +54,9 @@ function Sprite({ tile, fill }: { tile: DayData["tiles"][number]; fill: string |
         }
     };
     img.src = tile.file;
+    return () => {
+      cancelled = true;
+    };
   }, [tile, fill]);
   return <canvas ref={ref} width={tile.size * PIXEL_SCALE} height={tile.size * PIXEL_SCALE} className="mx-auto block h-auto w-48 [image-rendering:pixelated] sm:w-56" />;
 }
@@ -70,9 +75,14 @@ export default function PixelFill({ lang }: { lang: Locale }) {
     if (!daily) return;
     const n = practiceSeed !== null || daily.preview ? ((practiceSeed ?? daily.previewSeed) % SCHEDULE_DAYS) + 1 : daily.n;
     let alive = true;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 새 문제를 불러오기 전 상태 초기화
+    setFailed(false);
     fetchDay(n).then((d) => {
       if (!alive) return;
-      if (!d) return setFailed(true);
+      if (!d) {
+        setDay(null);
+        return setFailed(true);
+      }
       setDay(d);
       setReveal(false);
       if (practiceSeed !== null || daily.preview) return setAnswers([]);

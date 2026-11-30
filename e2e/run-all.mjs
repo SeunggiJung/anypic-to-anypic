@@ -12,7 +12,7 @@ const suites = [
   ["svg.e2e.mjs", "PNG 등 → SVG(트레이싱), 경고"],
   ["i18n.e2e.mjs", "언어 전환·루트 리다이렉트·404·sitemap·링크"],
   ["tools.e2e.mjs", "작업별 도구 5개 (압축·EXIF·파비콘·도트·스프라이트)"],
-  ["play.e2e.mjs", "색 게임 3종 (오늘의 문제·기록·허브·연습)"],
+  ["play.e2e.mjs", "색 게임 5종 (오늘의 문제·기록·허브·연습·사진·도트)"],
 ];
 
 if (!fs.existsSync(here + "samples/sample.heic") || !fs.existsSync(here + "samples/photo.png")) {

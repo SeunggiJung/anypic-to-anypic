@@ -31,6 +31,7 @@ export default function PhotoColor({ lang }: { lang: Locale }) {
   const [failed, setFailed] = useState(false);
   const [taps, setTaps] = useState<Tap[]>([]);
   const pixels = useRef<ImageData | null>(null);
+  const [pxReady, setPxReady] = useState(false);
   const practice = practiceSeed !== null || !!daily?.preview;
 
   useEffect(() => {
@@ -38,9 +39,15 @@ export default function PhotoColor({ lang }: { lang: Locale }) {
     const n = practiceSeed !== null || daily.preview ? ((practiceSeed ?? daily.previewSeed) % SCHEDULE_DAYS) + 1 : daily.n;
     let alive = true;
     pixels.current = null;
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 새 문제를 불러오는 동안은 누를 수 없다
+    setPxReady(false);
+    setFailed(false);
     fetchDay(n).then((d) => {
       if (!alive) return;
-      if (!d) return setFailed(true);
+      if (!d) {
+        setDay(null);
+        return setFailed(true);
+      }
       setDay(d);
       if (practiceSeed !== null || daily.preview) return setTaps([]);
       const saved = safeJson(getResult("photo-color", daily.n)?.detail, isTaps);
@@ -68,6 +75,7 @@ export default function PhotoColor({ lang }: { lang: Locale }) {
     if (!ctx) return;
     ctx.drawImage(img, 0, 0);
     pixels.current = ctx.getImageData(0, 0, c.width, c.height);
+    setPxReady(true);
   }
 
   function onTap(e: React.MouseEvent<HTMLImageElement>) {
@@ -94,6 +102,7 @@ export default function PhotoColor({ lang }: { lang: Locale }) {
       data-ready="1"
       data-n={daily.n}
       data-step={step}
+      data-pixels={pxReady ? "1" : "0"}
       data-total={total}
       data-targets={p.targets.map((t) => `${t.x},${t.y}`).join(";")}
       data-finished={done ? "1" : "0"}
@@ -122,6 +131,7 @@ export default function PhotoColor({ lang }: { lang: Locale }) {
       <div className="relative overflow-hidden rounded-xl border border-border">
         {/* eslint-disable-next-line @next/next/no-img-element -- 픽셀을 읽어야 해서 원본 크기 그대로 쓴다 */}
         <img
+          key={`${p.file}:${day.n}:${practiceSeed ?? "daily"}`}
           data-photo
           src={p.file}
           width={p.width}
@@ -129,7 +139,7 @@ export default function PhotoColor({ lang }: { lang: Locale }) {
           alt={p.title}
           onLoad={(e) => onLoad(e.currentTarget)}
           onClick={onTap}
-          className={`block h-auto w-full select-none ${done ? "" : "cursor-crosshair"}`}
+          className={`block h-auto w-full select-none ${done ? "" : pxReady ? "cursor-crosshair" : "cursor-wait opacity-80"}`}
           draggable={false}
         />
         {taps.map((t, i) => (

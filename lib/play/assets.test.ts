@@ -8,7 +8,7 @@ const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(dir, f),
 
 interface Photo { id: string; file: string; width: number; height: number; title: string; creator: string; landing: string; candidates: Array<{ x: number; y: number; hex: string }> }
 interface Tile { id: string; file: string; size: number; palette: Array<{ hex: string; count: number }> }
-interface Entry { photo: string; targets: number[]; tiles: Array<{ tile: string; color: number; choices: string[] }> }
+interface Entry { photo: string; targets: Array<{ x: number; y: number; hex: string }>; tiles: Array<{ tile: string; color: number; choices: string[] }> }
 
 const dE = (a: string, b: string) => deltaE2000(hexToRgb(a), hexToRgb(b));
 
@@ -37,15 +37,22 @@ describe("2차 게임 재료·출제표", () => {
     }
   });
 
-  it("하루 출제: 사진 1장·서로 다른 후보 3개, 타일 5개(중복 없음)", () => {
+  it("하루 출제: 사진 1장·색 3개(좌표·색을 그대로 저장, 서로 ΔE00 ≥ 15, 사진의 후보 중 하나), 타일 5개(중복 없음)", () => {
     for (const e of schedule) {
       const p = photoById.get(e.photo);
       expect(p, e.photo).toBeDefined();
-      expect(new Set(e.targets).size).toBe(3);
-      for (const t of e.targets) expect(t >= 0 && t < p!.candidates.length).toBe(true);
+      expect(e.targets.length).toBe(3);
+      for (const t of e.targets) {
+        expect(p!.candidates.some((c) => c.x === t.x && c.y === t.y && c.hex === t.hex)).toBe(true);
+      }
+      for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) expect(dE(e.targets[i].hex, e.targets[j].hex)).toBeGreaterThanOrEqual(15);
       expect(e.tiles.length).toBe(5);
       expect(new Set(e.tiles.map((t) => t.tile)).size).toBe(5);
     }
+  });
+
+  it("타일 PNG에는 감마(gAMA) 정보가 없다 (브라우저가 색을 바꿔 읽으면 빈칸이 드러남)", () => {
+    for (const t of tiles) expect(fs.readFileSync(path.join(process.cwd(), "public", t.file)).includes("gAMA"), t.file).toBe(false);
   });
 
   it("도트 문제: 숨긴 색은 6픽셀 이상, 보기 4개(정답 1개), 오답 ΔE 6~20·서로 ≥ 5·타일의 다른 색과 다름", () => {

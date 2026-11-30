@@ -81,7 +81,7 @@ async function tapTarget(k) {
   const targets = (await root("photo-color").getAttribute("data-targets")).split(";").map((p) => p.split(",").map(Number));
   const img = page.locator("[data-photo]");
   await img.waitFor();
-  await page.waitForFunction(() => document.querySelector("[data-photo]")?.complete);
+  await page.waitForFunction(() => document.querySelector('[data-game-root="photo-color"]')?.getAttribute("data-pixels") === "1");
   const box = await img.boundingBox();
   const natural = await img.evaluate((el) => el.naturalWidth);
   const [x, y] = targets[k];

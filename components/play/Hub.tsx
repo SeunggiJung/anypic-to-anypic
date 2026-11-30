@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { localePath, type Locale } from "@/lib/i18n";
 import { msUntilNextPuzzle } from "@/lib/play/daily";
 import { GAMES, type GameSlug } from "@/lib/play/games";
+import { PIXEL_QUESTIONS } from "@/lib/play/pixelFill";
 import { loadStore, streak, type GameResult } from "@/lib/play/storage";
 import { getPlayStrings } from "./strings";
 import { useDaily } from "./useDaily";
@@ -17,7 +18,7 @@ function resultText(lang: Locale, slug: GameSlug, r: GameResult): string {
   if (slug === "color-mix") return s.score(r.score);
   if (slug === "hex-guess") return s.solvedIn(r.score);
   if (slug === "photo-color") return s.score(r.score);
-  if (slug === "pixel-fill") return s.correctOf(r.score, 5);
+  if (slug === "pixel-fill") return s.correctOf(r.score, PIXEL_QUESTIONS);
   return s.swaps(r.score);
 }
 

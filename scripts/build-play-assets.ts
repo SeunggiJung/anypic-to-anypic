@@ -121,7 +121,8 @@ async function buildTiles() {
     if (semi || palette.length < 4 || palette.filter((p) => p.count >= 6).length < 3) continue;
     const pack = path.relative(pixelPool, f).split(/[\\/]/)[0].replace(/^kenney_/, "");
     const id = `${pack}-${path.basename(f, ".png")}`.toLowerCase().replace(/[^a-z0-9-]+/g, "-");
-    fs.copyFileSync(f, path.join(PUB_PIXELS, `${id}.png`));
+    // 다시 인코딩해 gAMA 같은 색 보정 정보를 뺀다(브라우저마다 색을 다르게 읽으면 빈칸이 드러남)
+    await sharp(f).png({ compressionLevel: 9 }).toFile(path.join(PUB_PIXELS, `${id}.png`));
     out.push({ id, file: `/images/play/pixels/${id}.png`, size: info.width, palette });
   }
   return out;
@@ -145,14 +146,16 @@ function makeChoices(answerHex: string, palette: string[], rand: () => number): 
   return wrong.length === 3 ? shuffle([answerHex, ...wrong], rand) : null;
 }
 
-type Entry = { photo: string; targets: number[]; tiles: Array<{ tile: string; color: number; choices: string[] }> };
+type Target = { x: number; y: number; hex: string };
+type Entry = { photo: string; targets: Target[]; tiles: Array<{ tile: string; color: number; choices: string[] }> };
 
 async function main() {
   const photos = await buildPhotos();
   const tiles = await buildTiles();
   const schedFile = path.join(DATA, "schedule.json");
   const old: Entry[] = fs.existsSync(schedFile) ? JSON.parse(fs.readFileSync(schedFile, "utf8")) : [];
-  const keepUntil = puzzleNumber(new Date()) - 1; // 오늘 이전 번호는 보존
+  // 오늘과 내일까지 보존: 날짜가 앞선 시간대의 사람은 이미 내일 문제를 풀고 있을 수 있다
+  const keepUntil = puzzleNumber(new Date()) + 1;
   const photoIds = new Set(photos.map((p) => p.id));
   const tileIds = new Set(tiles.map((t) => t.id));
   const photoOrder = shuffle(photos.map((p) => p.id), mulberry32(hashString("photo-order:v1")));
@@ -160,13 +163,17 @@ async function main() {
   const schedule: Entry[] = [];
   for (let n = 1; n <= DAYS; n++) {
     const prev = old[n - 1];
-    if (n <= keepUntil && prev && photoIds.has(prev.photo) && prev.tiles.every((t) => tileIds.has(t.tile))) {
-      schedule.push(prev);
-      continue;
+    if (n <= keepUntil && prev) {
+      // 지난 문제는 좌표·색을 그대로 저장해 두었으므로 재료를 다시 만들어도 바뀌지 않는다
+      if (photoIds.has(prev.photo) && prev.tiles.every((t) => tileIds.has(t.tile)) && prev.targets.every((t) => typeof t === "object")) {
+        schedule.push(prev);
+        continue;
+      }
+      console.warn(`warning: past puzzle #${n} rewritten (photo or tile left the pool, or old format)`);
     }
     const rand = mulberry32(hashString(`schedule:v1:${n}`));
     const photo = photos.find((p) => p.id === photoOrder[(n - 1) % photoOrder.length])!;
-    const targets = shuffle([...photo.candidates.keys()], rand).slice(0, 3);
+    const targets = shuffle([...photo.candidates], rand).slice(0, 3);
     const dayTiles: Entry["tiles"] = [];
     const used = new Set<string>();
     while (dayTiles.length < 5) {
@@ -197,7 +204,7 @@ async function main() {
     const p = photoById.get(e.photo)!;
     const day = {
       n: k + 1,
-      photo: { id: p.id, file: p.file, width: p.width, height: p.height, title: p.title, creator: p.creator, landing: p.landing, targets: e.targets.map((t) => p.candidates[t]) },
+      photo: { id: p.id, file: p.file, width: p.width, height: p.height, title: p.title, creator: p.creator, landing: p.landing, targets: e.targets },
       tiles: e.tiles.map((q) => {
         const t = tileById.get(q.tile)!;
         return { id: t.id, file: t.file, size: t.size, palette: t.palette.map((x) => x.hex), color: q.color, choices: q.choices };
