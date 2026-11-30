@@ -98,6 +98,32 @@ check(before === after, "연습: 저장된 기록이 그대로");
 await page.goto(`${SITE}/en/play/gradient-sort/`, { waitUntil: "load" });
 check((await page.locator("h1").innerText()).includes("Gradient Sort"), "영어 게임 페이지");
 
+// ---- 저장값이 깨져 있어도 페이지가 죽지 않고 새 판으로 시작 (최종 검토 Important #3)
+await page.goto(`${SITE}/ko/play/`, { waitUntil: "load" });
+await page.evaluate((num) => {
+  const bad = { results: { "gradient-sort": { [num]: { score: 3, detail: "{broken", finishedAt: "x" } } }, inProgress: { "hex-guess": { n: num, state: { guesses: "nope" } } } };
+  localStorage.setItem("anypic.play.v1", JSON.stringify(bad));
+}, n);
+await openGame("gradient-sort");
+check((await root("gradient-sort").getAttribute("data-finished")) === "0", "깨진 결과 기록: 그라데이션이 새 판으로 열림");
+await openGame("hex-guess");
+check((await page.locator("[data-guess-row]").count()) === 0, "깨진 진행 기록: HEX가 새 판으로 열림");
+check((await page.locator('input[name="hex"]').getAttribute("aria-label"))?.length > 0, "HEX 입력칸에 접근성 이름");
+
+// ---- 기기 날짜가 1번 문제 날짜보다 이르면 미리보기(기록 안 함) (최종 검토 Important #1)
+const early = await browser.newContext();
+await early.clock.setFixedTime(new Date(2026, 10, 29, 12, 0));
+const ep = await early.newPage();
+ep.on("pageerror", (e) => errors.push(String(e)));
+await ep.goto(`${SITE}/ko/play/hex-guess/`, { waitUntil: "load" });
+await ep.waitForFunction(() => document.querySelector('[data-game-root="hex-guess"]')?.getAttribute("data-ready") === "1");
+check((await ep.locator('[data-game-root="hex-guess"]').getAttribute("data-practice")) === "1", "기준일 전: 연습(미리보기)로 열림");
+await ep.fill('input[name="hex"]', await ep.locator('[data-game-root="hex-guess"]').getAttribute("data-answer"));
+await ep.click('[data-action="guess"]');
+await ep.locator("[data-result]").waitFor();
+check((await ep.evaluate(() => localStorage.getItem("anypic.play.v1"))) === null, "기준일 전: 끝내도 기록이 남지 않음");
+await early.close();
+
 check(errors.length === 0, `콘솔 오류 없음 ${errors.length ? JSON.stringify(errors.slice(0, 3)) : ""}`);
 check(writes.length === 0, `POST·PUT·PATCH 없음 ${writes.length ? JSON.stringify(writes.slice(0, 3)) : ""}`);
 await browser.close();

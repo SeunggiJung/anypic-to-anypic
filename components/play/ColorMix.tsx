@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { deltaE2000, hslToRgb, rgbToHex } from "@/lib/play/color";
 import { MAX_TRIES, colorMixEmoji, colorMixScore, colorMixTarget, type Hsl } from "@/lib/play/colorMix";
 import { mulberry32, seedFor } from "@/lib/play/daily";
-import { getResult, loadProgress, saveProgress, saveResult } from "@/lib/play/storage";
+import { getResult, loadProgress, safeJson, saveProgress, saveResult } from "@/lib/play/storage";
 import { GameStatusBar, ResultPanel, Swatch, shareText } from "./shared";
 import { getPlayStrings } from "./strings";
 import { useDaily } from "./useDaily";
@@ -20,6 +20,14 @@ interface State {
   done: boolean;
 }
 
+const num = (x: unknown) => typeof x === "number" && Number.isFinite(x);
+const isTry = (t: unknown): t is Try => {
+  const v = t as Try;
+  return !!v && !!v.hsl && num(v.hsl.h) && num(v.hsl.s) && num(v.hsl.l) && num(v.score) && num(v.dE);
+};
+const isTries = (v: unknown): v is Try[] => Array.isArray(v) && v.length <= MAX_TRIES && v.every(isTry);
+const isState = (v: unknown): v is State => !!v && isTries((v as State).tries) && typeof (v as State).done === "boolean";
+
 const START: Hsl = { h: 180, s: 50, l: 50 };
 const hex = (c: Hsl) => rgbToHex(hslToRgb(c.h, c.s, c.l));
 
@@ -30,22 +38,22 @@ export default function ColorMix({ lang }: { lang: Locale }) {
   const [target, setTarget] = useState<Hsl | null>(null);
   const [cur, setCur] = useState<Hsl>(START);
   const [st, setSt] = useState<State>({ tries: [], done: false });
-  const practice = practiceSeed !== null;
+  const practice = practiceSeed !== null || !!daily?.preview;
 
   useEffect(() => {
     if (!daily) return;
-    const seed = practiceSeed ?? seedFor("color-mix", daily.n);
+    const seed = practiceSeed ?? (daily.preview ? daily.previewSeed : seedFor("color-mix", daily.n));
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 오늘의 문제는 기기 날짜로 정해진다
     setTarget(colorMixTarget(mulberry32(seed)));
     setCur(START);
-    if (practice) {
+    if (practiceSeed !== null || daily.preview) {
       setSt({ tries: [], done: false });
       return;
     }
-    const saved = getResult("color-mix", daily.n);
-    const prog = loadProgress<State>("color-mix", daily.n);
-    if (saved) setSt({ tries: JSON.parse(saved.detail) as Try[], done: true });
-    else setSt(prog ?? { tries: [], done: false });
+    const saved = safeJson(getResult("color-mix", daily.n)?.detail, isTries);
+    const prog = loadProgress<unknown>("color-mix", daily.n);
+    if (saved) setSt({ tries: saved, done: true });
+    else setSt(isState(prog) ? prog : { tries: [], done: false });
   }, [daily, practiceSeed, practice]);
 
   if (!daily || !target) return <p className="text-muted">{s.loading}</p>;
@@ -104,7 +112,7 @@ export default function ColorMix({ lang }: { lang: Locale }) {
       data-practice={practice ? "1" : "0"}
       className="rounded-2xl border border-border bg-surface p-4 sm:p-6"
     >
-      <GameStatusBar lang={lang} n={daily.n} practice={practice}>
+      <GameStatusBar lang={lang} n={daily.n} practice={practice} preview={daily.preview}>
         <span className="text-muted">
           {s.tryN(Math.min(st.tries.length + (st.done ? 0 : 1), MAX_TRIES), MAX_TRIES)}
           {st.tries.length > 0 && ` · ${s.best(best)}`}
@@ -145,7 +153,7 @@ export default function ColorMix({ lang }: { lang: Locale }) {
           title={s.best(best)}
           share={shareText(lang, "color-mix", daily.n, s.score(best), [st.tries.map((t) => colorMixEmoji(t.score)).join("")])}
           onPractice={() => setPracticeSeed(Date.now() >>> 0)}
-          onBack={() => setPracticeSeed(null)}
+          onBack={daily.preview ? undefined : () => setPracticeSeed(null)}
         >
           <p className="mt-2 text-sm">
             {s.answerWas}: {hex(target)} · HSL({target.h}, {target.s}%, {target.l}%)

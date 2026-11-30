@@ -82,3 +82,14 @@ export function streak(store: PlayStore, today: number): number {
   }
   return count;
 }
+
+/** 저장된 JSON 문자열을 읽어 모양까지 확인한다. 깨졌거나 모양이 다르면 null(새 판으로 시작) */
+export function safeJson<T>(text: string | null | undefined, isValid: (v: unknown) => v is T): T | null {
+  if (!text) return null;
+  try {
+    const v: unknown = JSON.parse(text);
+    return isValid(v) ? v : null;
+  } catch {
+    return null;
+  }
+}

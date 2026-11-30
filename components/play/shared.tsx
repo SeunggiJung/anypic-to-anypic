@@ -15,13 +15,16 @@ export function shareText(lang: Locale, slug: GameSlug, n: number, summary: stri
 }
 
 /** 오늘/연습 표시 줄 */
-export function GameStatusBar({ lang, n, practice, children }: { lang: Locale; n: number; practice: boolean; children?: ReactNode }) {
+export function GameStatusBar({ lang, n, practice, preview, children }: { lang: Locale; n: number; practice: boolean; preview?: boolean; children?: ReactNode }) {
   const s = getPlayStrings(lang);
   return (
-    <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-sm">
-      <span className="font-bold">{practice ? s.practiceRound : s.today(n)}</span>
-      {children}
-    </div>
+    <>
+      {preview && <p className="mb-2 text-sm text-muted">{s.previewNote}</p>}
+      <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2 text-sm">
+        <span className="font-bold">{practice ? s.practiceRound : s.today(n)}</span>
+        {children}
+      </div>
+    </>
   );
 }
 
@@ -44,7 +47,7 @@ export function ResultPanel({
   title: string;
   share: string;
   onPractice: () => void;
-  onBack: () => void;
+  onBack?: () => void;
   children?: ReactNode;
 }) {
   const s = getPlayStrings(lang);
@@ -57,7 +60,7 @@ export function ResultPanel({
         <button type="button" data-action="practice" onClick={onPractice} className="rounded-lg border border-border bg-surface px-4 py-2 font-bold hover:border-accent">
           {s.practiceAgain}
         </button>
-        {practice && (
+        {practice && onBack && (
           <button type="button" onClick={onBack} className="rounded-lg border border-border bg-surface px-4 py-2 hover:border-accent">
             {s.backToDaily}
           </button>

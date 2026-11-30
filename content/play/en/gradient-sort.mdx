@@ -16,7 +16,7 @@ On a keyboard, move between tiles with the arrow keys and press Space or Enter t
 
 Each day two end colors are picked at random, one clearly lighter than the other, and the ten tiles between them are spaced evenly in OKLab, a color space published by Björn Ottosson in 2020 and now part of CSS. In OKLab, equal steps in the numbers look like roughly equal steps to the eye, so the gradient has no sudden jumps or flat stretches. The game also checks that every neighboring pair differs by at least 3 in CIEDE2000, so no two tiles are indistinguishable.
 
-Mixing the same two colors in plain RGB gives a different result. A gradient from blue to yellow passes through a dull gray in the middle in RGB, but stays more colorful in OKLab, because RGB numbers don't track how light or saturated colors look.
+Mixing the same two colors in plain RGB numbers gives a different result. A blue-to-yellow gradient in RGB has a middle that sits at a darker, muddy gray and brightens unevenly; in OKLab the brightness climbs in even steps and the middle is a lighter gray. Neither keeps the middle vivid, since blue and yellow are opposites; that takes interpolating hue as well, which is what OKLCH does.
 
 ## Gradients and image files
 

@@ -38,6 +38,8 @@ const ko = {
   // HEX
   guess: "확인",
   hexPlaceholder: "예: 3A7BD5",
+  hexLabel: "6자리 HEX 코드",
+  previewNote: "아직 1번 문제 날짜 전이라 연습 문제로 열었습니다. 기록은 남지 않습니다.",
   invalidHex: "0~9, A~F로 된 6자리를 입력하세요.",
   guessesLeft: (n: number) => `남은 기회 ${n}번`,
   solvedIn: (n: number) => `${n}번 만에 맞혔습니다`,
@@ -93,6 +95,8 @@ const en: PlayStrings = {
   answerWas: "Answer",
   guess: "Guess",
   hexPlaceholder: "e.g. 3A7BD5",
+  hexLabel: "Six-digit hex code",
+  previewNote: "Puzzle #1 hasn't started on your date yet, so this is a practice puzzle. Nothing is recorded.",
   invalidHex: "Enter six digits using 0–9 and A–F.",
   guessesLeft: (n) => `${n} guesses left`,
   solvedIn: (n) => `Solved in ${n}`,

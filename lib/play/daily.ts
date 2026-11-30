@@ -1,7 +1,7 @@
 import type { GameSlug } from "./games";
 
 /** 1번 문제의 날짜. 기록과 공유 문구가 번호에 묶이므로 출시 후 바꾸지 않는다 */
-export const PLAY_EPOCH = "2026-12-01";
+export const PLAY_EPOCH = "2026-11-30";
 
 const DAY = 86_400_000;
 
@@ -14,6 +14,11 @@ function epochUtc(): number {
 export function puzzleNumber(now: Date): number {
   const local = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
   return Math.max(1, Math.round((local - epochUtc()) / DAY) + 1);
+}
+
+/** 기기 날짜가 1번 문제 날짜보다 이르면 true — 이때는 기록을 남기지 않는 미리보기로 연다(1번 기록을 미리 써 버리지 않도록) */
+export function isBeforeEpoch(now: Date): boolean {
+  return Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) < epochUtc();
 }
 
 /** 현지 자정까지 남은 밀리초 */

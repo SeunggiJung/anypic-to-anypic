@@ -5,7 +5,7 @@ import type { Locale } from "@/lib/i18n";
 import { rgbToHex, type RGB } from "@/lib/play/color";
 import { mulberry32, seedFor } from "@/lib/play/daily";
 import { TILES, gradientEnds, gradientTiles, isSolved, minSwaps, shuffleMiddle } from "@/lib/play/gradientSort";
-import { getResult, loadProgress, saveProgress, saveResult } from "@/lib/play/storage";
+import { getResult, loadProgress, safeJson, saveProgress, saveResult } from "@/lib/play/storage";
 import { cn } from "@/lib/utils";
 import { GameStatusBar, ResultPanel, shareText } from "./shared";
 import { getPlayStrings } from "./strings";
@@ -18,6 +18,18 @@ interface State {
   done: boolean;
 }
 
+const isState = (v: unknown): v is State => {
+  const x = v as State;
+  return (
+    !!x &&
+    Array.isArray(x.order) &&
+    x.order.length === TILES &&
+    [...x.order].sort((a, b) => a - b).every((t, i) => t === i) &&
+    Number.isInteger(x.swaps) &&
+    Number.isInteger(x.min)
+  );
+};
+
 export default function GradientSort({ lang }: { lang: Locale }) {
   const s = getPlayStrings(lang);
   const daily = useDaily();
@@ -27,24 +39,25 @@ export default function GradientSort({ lang }: { lang: Locale }) {
   const [selected, setSelected] = useState<number | null>(null);
   const [focus, setFocus] = useState(1);
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const practice = practiceSeed !== null;
+  const practice = practiceSeed !== null || !!daily?.preview;
 
   useEffect(() => {
     if (!daily) return;
-    const rand = mulberry32(practiceSeed ?? seedFor("gradient-sort", daily.n));
+    const rand = mulberry32(practiceSeed ?? (daily.preview ? daily.previewSeed : seedFor("gradient-sort", daily.n)));
     const [a, b] = gradientEnds(rand);
     const order = shuffleMiddle(rand);
     const fresh: State = { order, swaps: 0, min: minSwaps(order), done: false };
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 오늘의 문제는 기기 날짜로 정해진다
     setTiles(gradientTiles(a, b));
     setSelected(null);
-    if (practiceSeed !== null) {
+    if (practiceSeed !== null || daily.preview) {
       setSt(fresh);
       return;
     }
-    const saved = getResult("gradient-sort", daily.n);
-    if (saved) setSt({ ...(JSON.parse(saved.detail) as State), done: true });
-    else setSt(loadProgress<State>("gradient-sort", daily.n) ?? fresh);
+    const saved = safeJson(getResult("gradient-sort", daily.n)?.detail, isState);
+    const prog = loadProgress<unknown>("gradient-sort", daily.n);
+    if (saved) setSt({ ...saved, done: true });
+    else setSt(isState(prog) && !isSolved(prog.order) ? { ...prog, done: false } : fresh);
   }, [daily, practiceSeed]);
 
   if (!daily || !tiles || !st) return <p className="text-muted">{s.loading}</p>;
@@ -88,7 +101,7 @@ export default function GradientSort({ lang }: { lang: Locale }) {
       data-practice={practice ? "1" : "0"}
       className="rounded-2xl border border-border bg-surface p-4 sm:p-6"
     >
-      <GameStatusBar lang={lang} n={daily.n} practice={practice}>
+      <GameStatusBar lang={lang} n={daily.n} practice={practice} preview={daily.preview}>
         <span className="text-muted">{s.swaps(st.swaps)}</span>
       </GameStatusBar>
       {!st.done && <p className="mb-3 text-sm text-muted">{s.gradientHelp}</p>}
@@ -133,7 +146,7 @@ export default function GradientSort({ lang }: { lang: Locale }) {
           title={s.solvedSwaps(st.swaps, st.min)}
           share={shareText(lang, "gradient-sort", daily.n, s.swaps(st.swaps), [`${"🟪".repeat(Math.min(st.swaps, 20))} (${st.min})`])}
           onPractice={() => setPracticeSeed(Date.now() >>> 0)}
-          onBack={() => setPracticeSeed(null)}
+          onBack={daily.preview ? undefined : () => setPracticeSeed(null)}
         />
       )}
     </section>

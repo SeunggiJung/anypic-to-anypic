@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { mulberry32, seedFor } from "@/lib/play/daily";
 import { MAX_GUESSES, hexShareRow, hexTarget, judgeHex, parseHexGuess } from "@/lib/play/hexGuess";
-import { getResult, loadProgress, saveProgress, saveResult } from "@/lib/play/storage";
+import { getResult, loadProgress, safeJson, saveProgress, saveResult } from "@/lib/play/storage";
 import { cn } from "@/lib/utils";
 import { GameStatusBar, ResultPanel, Swatch, shareText } from "./shared";
 import { getPlayStrings } from "./strings";
@@ -14,6 +14,9 @@ interface State {
   guesses: string[];
   done: boolean;
 }
+
+const isGuesses = (v: unknown): v is string[] => Array.isArray(v) && v.length <= MAX_GUESSES && v.every((g) => typeof g === "string" && /^[0-9A-F]{6}$/.test(g));
+const isState = (v: unknown): v is State => !!v && isGuesses((v as State).guesses) && typeof (v as State).done === "boolean";
 
 const KEYS = "0123456789ABCDEF".split("");
 
@@ -25,21 +28,22 @@ export default function HexGuess({ lang }: { lang: Locale }) {
   const [input, setInput] = useState("");
   const [error, setError] = useState(false);
   const [st, setSt] = useState<State>({ guesses: [], done: false });
-  const practice = practiceSeed !== null;
+  const practice = practiceSeed !== null || !!daily?.preview;
 
   useEffect(() => {
     if (!daily) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- 오늘의 문제는 기기 날짜로 정해진다
-    setAnswer(hexTarget(mulberry32(practiceSeed ?? seedFor("hex-guess", daily.n))));
+    setAnswer(hexTarget(mulberry32(practiceSeed ?? (daily.preview ? daily.previewSeed : seedFor("hex-guess", daily.n)))));
     setInput("");
     setError(false);
-    if (practiceSeed !== null) {
+    if (practiceSeed !== null || daily.preview) {
       setSt({ guesses: [], done: false });
       return;
     }
-    const saved = getResult("hex-guess", daily.n);
-    if (saved) setSt({ guesses: JSON.parse(saved.detail) as string[], done: true });
-    else setSt(loadProgress<State>("hex-guess", daily.n) ?? { guesses: [], done: false });
+    const saved = safeJson(getResult("hex-guess", daily.n)?.detail, isGuesses);
+    const prog = loadProgress<unknown>("hex-guess", daily.n);
+    if (saved) setSt({ guesses: saved, done: true });
+    else setSt(isState(prog) ? prog : { guesses: [], done: false });
   }, [daily, practiceSeed]);
 
   if (!daily || !answer) return <p className="text-muted">{s.loading}</p>;
@@ -73,7 +77,7 @@ export default function HexGuess({ lang }: { lang: Locale }) {
       data-practice={practice ? "1" : "0"}
       className="rounded-2xl border border-border bg-surface p-4 sm:p-6"
     >
-      <GameStatusBar lang={lang} n={daily.n} practice={practice}>
+      <GameStatusBar lang={lang} n={daily.n} practice={practice} preview={daily.preview}>
         {!st.done && <span className="text-muted">{s.guessesLeft(MAX_GUESSES - st.guesses.length)}</span>}
       </GameStatusBar>
       <div className="flex gap-3">
@@ -115,14 +119,20 @@ export default function HexGuess({ lang }: { lang: Locale }) {
               placeholder={s.hexPlaceholder}
               autoComplete="off"
               spellCheck={false}
+              aria-label={s.hexLabel}
               aria-invalid={error}
+              aria-describedby={error ? "hex-error" : undefined}
               className="w-full rounded-lg border border-border bg-surface px-3 py-2 font-mono text-lg tracking-widest"
             />
             <button type="submit" data-action="guess" className="rounded-lg bg-accent px-4 py-2 font-bold !text-on-accent hover:bg-accent-hover">
               {s.guess}
             </button>
           </div>
-          {error && <p className="mt-1 text-sm text-red-600">{s.invalidHex}</p>}
+          {error && (
+            <p id="hex-error" role="alert" className="mt-1 text-sm text-red-600">
+              {s.invalidHex}
+            </p>
+          )}
           <div className="mt-3 grid grid-cols-8 gap-1.5" aria-hidden="false">
             {KEYS.map((k) => (
               <button key={k} type="button" onClick={() => setInput((v) => (v.replace(/^#/, "").length < 6 ? v + k : v))} className="rounded-md border border-border py-2 font-mono font-bold hover:border-accent">
@@ -145,7 +155,7 @@ export default function HexGuess({ lang }: { lang: Locale }) {
           title={solved ? s.solvedIn(st.guesses.length) : s.notSolved}
           share={shareText(lang, "hex-guess", daily.n, `${solved ? st.guesses.length : "X"}/${MAX_GUESSES}`, st.guesses.map((g) => hexShareRow(judgeHex(g, answer))))}
           onPractice={() => setPracticeSeed(Date.now() >>> 0)}
-          onBack={() => setPracticeSeed(null)}
+          onBack={daily.preview ? undefined : () => setPracticeSeed(null)}
         >
           <p className="mt-2 font-mono text-sm">
             {s.answerWas}: #{answer}

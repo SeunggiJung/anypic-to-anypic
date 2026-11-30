@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PLAY_STORAGE_KEY, getResult, loadProgress, loadStore, saveProgress, saveResult, streak, type PlayStore } from "./storage";
+import { PLAY_STORAGE_KEY, getResult, safeJson, loadProgress, loadStore, saveProgress, saveResult, streak, type PlayStore } from "./storage";
 
 function memoryStorage(): Storage {
   const m = new Map<string, string>();
@@ -77,4 +77,14 @@ describe("연속 기록", () => {
     const s: PlayStore = { results: { "hex-guess": { 5: r(null) } }, inProgress: {} };
     expect(streak(s, 5)).toBe(1);
   });
+});
+
+describe("저장된 값 안전하게 읽기", () => {
+  const isArr = (v: unknown): v is string[] => Array.isArray(v) && v.every((x) => typeof x === "string");
+  it("깨진 JSON이나 모양이 다른 값은 null", () => {
+    expect(safeJson("{oops", isArr)).toBeNull();
+    expect(safeJson('{"a":1}', isArr)).toBeNull();
+    expect(safeJson(undefined, isArr)).toBeNull();
+  });
+  it("모양이 맞으면 값", () => expect(safeJson('["A","B"]', isArr)).toEqual(["A", "B"]));
 });
