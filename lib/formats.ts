@@ -62,7 +62,7 @@ export const FORMATS: Record<FormatId, ImageFormat> = {
   },
   ico: {
     id: "ico", name: "ICO", mime: "image/x-icon", extensions: ["ico"],
-    input: true, output: true, hasQuality: false, transparency: true, animation: false, compression: "lossless", year: 1985,
+    input: true, output: true, hasQuality: false, transparency: true, animation: false, compression: "lossless", year: 1990, // 여러 그림을 담는 .ico 구조는 윈도우 3.0(1990)부터
   },
   tiff: {
     id: "tiff", name: "TIFF", mime: "image/tiff", extensions: ["tiff", "tif"],

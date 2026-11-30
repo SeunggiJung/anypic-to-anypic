@@ -213,7 +213,7 @@ export default async function PairPage({ params }: PageProps<"/[lang]/[pair]">) 
           </section>
         ))}
 
-        {/* 형식 설명은 /formats/ 한 페이지에 모아 두고 앵커로 연결한다 */}
+        {/* 형식 설명: 상세 페이지가 있는 형식(BMP·TIFF·AVIF·ICO·SVG)은 그 페이지로, 나머지는 /formats/#id 섹션으로 (formatHref) */}
         <p>
           {t.pair.learnFormats} <Link href={localePath(lang, formatHref(from.id))}>{t.formatPage.h1(from.name)}</Link>
           {" · "}

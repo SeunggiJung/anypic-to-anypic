@@ -64,4 +64,14 @@ describe("형식별 상세 페이지 원고", () => {
   it("한국어 원고에는 ** 강조를 쓰지 않는다 (조사가 붙으면 깨짐)", () => {
     for (const id of FORMAT_DETAIL_IDS) expect(getFormatContent("ko", id).content.includes("**"), id).toBe(false);
   });
+
+  // 최종 검토에서 나온 사실 오류가 다시 들어오지 않게 (2026-11-30)
+  it("사실 오류 회귀 방지: ICO 역사·BMP '가장 오래된'·ICO 다섯 배·LZW 예측기·55% 반올림", () => {
+    const all = (id: "bmp" | "tiff" | "ico") => LOCALES.map((l) => getFormatContent(l, id).content + getFormatContent(l, id).lead).join("\n");
+    expect(all("ico")).not.toMatch(/Windows 1\.0|윈도우 1\.0/);
+    expect(all("bmp")).not.toMatch(/Windows' oldest image format\.|가장 오래된 이미지 형식입니다/);
+    expect(all("ico")).not.toMatch(/multiplies the file by five or more,|다섯 배 넘게 커지고,/);
+    expect(all("tiff")).not.toMatch(/LZW with a predictor is the most widely readable|가장 많은 프로그램에서 열리는 무손실 방식은 예측기를 켠 LZW/);
+    expect(all("bmp")).not.toMatch(/\| 55% \||BMP의 55% 크기|was 55% of/);
+  });
 });

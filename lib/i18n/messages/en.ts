@@ -291,7 +291,7 @@ export const en: Messages = {
     jumpTo: "Jump to",
     backToTable: "Back to table",
   },
-  /** The old per-format pages (/formats/<id>/) were merged into /formats/#<id>. Only h1 is kept, as link text on pair pages */
+  /** Detail pages (/formats/<id>/) for BMP, TIFF, AVIF, ICO, SVG; the rest live as sections on /formats/#<id>. h1 is the link text on pair pages */
   formatPage: {
     h1: (name: string) => `What is the ${name} format?`,
     facts: "Key facts",

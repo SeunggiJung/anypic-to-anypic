@@ -1,7 +1,7 @@
 # HANDOFF — AnyPicToAnyPic 인수인계
 
 > 새 세션에서 이 프로젝트를 이어받는 Claude(또는 사람)를 위한 문서입니다. **이 파일 → CLAUDE.md → README.md** 순서로 읽으면 됩니다.
-> 마지막 갱신: **2026-11-22**. 상태가 바뀌면 이 파일을 같이 고치세요 (맨 아래 "갱신 규칙").
+> 마지막 갱신: **2026-11-30**. 상태가 바뀌면 이 파일을 같이 고치세요 (맨 아래 "갱신 규칙").
 > ⚠ 이 저장소는 **공개(public)** 일 수 있습니다. 계정 이름·토큰·실명 같은 개인 정보는 이 문서에 쓰지 마세요.
 
 ---
@@ -25,6 +25,8 @@
 - **Cloudflare 확인 (2026-11-30, Claude가 대시보드 직접 확인)**: 도메인 Analytics(요청 기반)의 "방문 180/24h"는 **봇 포함 수치**다 — 요청 655 중 브라우저 "알 수 없음/기타" 412, GoogleBot 93, 상위 IP는 Google Cloud(34.31.80.169, 192회)·Googlebot(66.249.x)·Google(74.125.x)·OVH 등, 국가는 미국 546. **실제 사람 수는 Web Analytics(봇 제외, JS 실행 브라우저)로 볼 것: 최근 30일 방문 100·페이지뷰 170(운영자 본인 방문 포함), 지난 24시간 3.** 광고 차단기로 일부 누락될 수 있으나 하루 150명과는 거리가 큼.
 - **Search Console 상세 (3개월, Claude가 직접 확인)**: 노출을 받던 페이지는 대부분 **11/21에 없앤 형식별 페이지**(`/en/formats/bmp/` 339, `tiff` 234, `heic` 134(순위 35.6), `avif` 107, `ico` 80)와 X→ICO 조합(`jpg-to-ico` 63, `bmp-to-ico` 35). 가장 순위가 좋은 건 가이드 `png-to-svg-caveats`(19.7). 검색어는 "heic file"(85, 35위)·"avif file"(58, 35위)·"what is tiff/bmp file"·"favicon.ico"·"jpg/png/webp/svg/bmp to ico" 류. 도구 5개·게임 개발 검색어는 아직 노출 없음(11/21 신설). 즉 **개편이 노출이 붙던 형식별 페이지를 없앴음** — 형식별 페이지를 고유 내용으로 되살릴지는 사용자 결정 필요.
 - **조치 (2026-11-30)**: ① 옛 `/{ko,en}/formats/heic` 301 목적지를 `/formats/#heic` → `/guides/what-is-heic/`로(테스트에 예외 맵 `DEDICATED`). ② 파비콘 도구 title에 "JPG·PNG·WebP·SVG → ICO" 키워드(ko/en). ③ 커뮤니티 홍보글 초안을 사용자 바탕화면 `AnyPic-홍보글-초안.md`에 작성(Show HN, r/IndieDev·r/godot, itch.io, 국내 커뮤니티, AlternativeTo) — **게시는 사용자가 직접**.
+- **형식 상세 페이지 복원 (2026-11-30, 사용자 승인)**: `/{ko,en}/formats/{bmp,tiff,avif,ico,svg}/`를 새 원고 + 직접 측정으로 되살림. 원고 `content/formats/<lang>/<id>.mdx`, 로더 `lib/formatContent.ts`, 라우트 `app/[lang]/formats/[format]/page.tsx`, 목록 `FORMAT_DETAIL_IDS`·`formatHref()`(lib/formats.ts). 해당 301 20줄 삭제, sitemap 72→82, `/formats/` 섹션·조합 페이지·png-to-svg 가이드에서 링크. 그림 `public/images/formats/*.png`. 측정: sharp 0.35.5, 운영자 통닭 사진(960×1280, 원본은 `e2e/samples/self/`, public에 없음)과 직접 그린 배지 SVG. 측정 스크립트·results.json은 세션 임시 폴더에만 있음. 테스트 `lib/formatContent.test.ts`(제목 ≤53자, 설명 50~170, FAQ ≥3, 문장 겹침 <25%, 한국어 `**` 금지). 설계·계획: `docs/superpowers/{specs,plans}/2026-11-30-format-detail-pages*`. **배포 후 사용자 할 일: Search Console에서 10개 URL 색인 요청.** PNG·JPG·GIF·WebP 상세 페이지는 반응을 본 뒤 결정.
+- **다음 프로젝트 (사용자 결정 2026-11-30)**: "오늘의 색 맞추기" — 후보 A(색 섞기)·B(HEX 맞히기)·C(사진 속 색 찾기)·D(도트 빈칸)·E(그라데이션 정렬) **전부** 넣기로. 이유: 하루 한 판은 감질나니 여러 개를 하며 사이트를 둘러보게. 설계(브레인스토밍) 아직 안 함.
 - **Claude 판단**: 콘텐츠 구성보다 **사이트 나이(도메인 2026-09-20 등록, 약 2.5개월)와 유입이 거의 없는 것**이 주원인일 가능성이 큼. 공식 자격 요건에 "attract an audience"가 있음. 같은 구조로 2주 간격 재신청은 이득이 적음.
 - **조사한 대안**: 카카오 애드핏 = 제휴 신청 → 인증코드 → 매체 심사의 승인제이고, 심사 항목에 트래픽 질·양 포함, 최소 지급 5만 원, 과금 방식·배분율 비공개. 한국 유입이 3개월 4클릭이라 **지금은 실익 없음**(사용자도 동의 취지).
 - **논의 중인 방향 (사용자 결정 전)**: 검색 외 유입 채널(게임 개발·도트 커뮤니티 공유), 게임 개발 틈새 키워드 도구·글, 운영자 경험 글, 이미지 주제 일일 퀴즈(공유용). 애드센스 재신청은 꾸준한 일일 유입이 생긴 뒤.

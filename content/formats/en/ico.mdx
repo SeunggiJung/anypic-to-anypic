@@ -8,7 +8,7 @@ updated: 2026-11-30
 
 ## The short answer
 
-An `.ico` file starts with a small directory, 6 bytes plus 16 bytes per entry, listing the images inside: their width, height and where their data begins. Each entry is a complete picture in its own right, either an uncompressed bitmap (the original way, from Windows 1.0 in 1985) or, since Windows Vista, a PNG.
+An `.ico` file starts with a small directory, 6 bytes plus 16 bytes per entry, listing the images inside: their width, height and where their data begins. Each entry is a complete picture in its own right, either an uncompressed bitmap (the original way; this multi-image layout dates from Windows 3.0 in 1990) or, since Windows Vista, a PNG.
 
 Whatever shows the icon picks the entry that best fits the space it has. A browser tab on a normal screen takes the 16 px picture, a high-density screen takes 32 px, and Windows Explorer in large-icon view may use 256 px. If the right size is missing, the program scales another one, and small icons scaled down from a large picture usually look soft.
 
@@ -33,7 +33,7 @@ And whole ICO files built from those entries:
 | 16, 32, 48, 256 | 32.5KB | 278.8KB | 41.4KB |
 | 16, 32, 48, 64, 128, 256 | 48.7KB | 361.4KB | 124.0KB |
 
-The 256 px entry dominates everything. Adding it to a 16/32/48 favicon multiplies the file by five or more, and as an uncompressed bitmap alone it is 264KB. That's why it has long been common practice for Windows icons to store the 256 px image as PNG even when the smaller ones are bitmaps, the third column above.
+The 256 px entry dominates everything. Adding it to a 16/32/48 favicon makes the file 5.6 times bigger with PNG entries and almost three times bigger even in the mixed layout, and as an uncompressed bitmap that one entry alone is 264KB. That's why it has long been common practice for Windows icons to store the 256 px image as PNG even when the smaller ones are bitmaps, the third column above.
 
 ## Which sizes a favicon.ico needs
 

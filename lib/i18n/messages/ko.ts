@@ -293,7 +293,7 @@ export const ko = {
     jumpTo: "바로 가기",
     backToTable: "비교표로",
   },
-  /** 옛 형식별 페이지(/formats/<id>/)는 /formats/#<id>로 통합됨. 조합 페이지 링크 문구로 h1만 남김 */
+  /** BMP·TIFF·AVIF·ICO·SVG는 상세 페이지(/formats/<id>/), 나머지는 /formats/#<id> 섹션. h1은 조합 페이지 링크 문구 */
   formatPage: {
     h1: (name: string) => `${name} 형식이란?`,
     facts: "기본 정보",
