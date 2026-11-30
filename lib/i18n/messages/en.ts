@@ -10,6 +10,7 @@ export const en: Messages = {
     ogTitle: "Any image, any format",
   },
   nav: {
+    play: "Play",
     tools: "Tools",
     guides: "Guides",
     formats: "Formats",
@@ -292,6 +293,12 @@ export const en: Messages = {
     backToTable: "Back to table",
   },
   /** Detail pages (/formats/<id>/) for BMP, TIFF, AVIF, ICO, SVG; the rest live as sections on /formats/#<id>. h1 is the link text on pair pages */
+  play: {
+    others: "Other games",
+    homeTitle: "Daily color games",
+    homeLead: "Three one-minute color puzzles with a new one every day. Records stay in your browser.",
+    homeCta: "Play today's puzzles",
+  },
   formatPage: {
     h1: (name: string) => `What is the ${name} format?`,
     facts: "Key facts",

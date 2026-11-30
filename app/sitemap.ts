@@ -4,6 +4,7 @@ import { DEFAULT_LOCALE, LOCALES, LOCALE_META, localePath, type Locale } from "@
 import { INDEXABLE_PAIRS } from "@/lib/seo/pairs";
 import { absoluteUrl } from "@/lib/site";
 import { TOOLS } from "@/lib/tools";
+import { GAME_SLUGS } from "@/lib/play/games";
 import { getFormatContent } from "@/lib/formatContent";
 import { FORMAT_DETAIL_IDS } from "@/lib/formats";
 
@@ -25,6 +26,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: "/tools/", priority: 0.8 },
     ...TOOLS.map((tool) => ({ path: `/tools/${tool.slug}/`, priority: 0.8 })),
     ...INDEXABLE_PAIRS.map((p) => ({ path: `/${p.slug}/`, priority: 0.8 })),
+    { path: "/play/", priority: 0.7 },
+    ...GAME_SLUGS.map((slug) => ({ path: `/play/${slug}/`, priority: 0.7 })),
     { path: "/formats/", priority: 0.6 },
     ...FORMAT_DETAIL_IDS.map((id) => ({
       path: `/formats/${id}/`,

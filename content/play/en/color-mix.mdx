@@ -1,0 +1,49 @@
+---
+title: "Color Mix – Match Today's Color With HSL Sliders"
+h1: Color Mix
+description: "Match the daily target color using hue, saturation and lightness sliders. Three tries, scored by the CIEDE2000 color difference. Free daily color game."
+lead: "Today's color is on the left, yours on the right. Get as close as you can in three tries."
+updated: 2026-11-30
+---
+
+## How to play
+
+Move the three sliders until your swatch looks like the target, then press Submit. Each try shows a score out of 100 and the color difference behind it. You have three tries, and your best one is saved as today's result. After that the target's exact values are revealed so you can see where you were off.
+
+The score is `100 − 2 × ΔE00`, rounded and kept between 0 and 100. A perfect match scores 100; a difference of 5 scores 90; a difference of 50 or more scores 0.
+
+## Hue, saturation, lightness
+
+The sliders use HSL, a way of describing the same RGB colors in terms closer to how people talk about them.
+
+- Hue is the position on the color wheel, in degrees: 0 is red, 120 green, 240 blue, and 360 wraps back to red.
+- Saturation is how far the color is from gray. At 0% every hue is the same gray.
+- Lightness runs from black at 0% through the pure color at 50% to white at 100%.
+
+HSL is convenient but not perceptually even. A yellow and a blue at the same lightness percentage look very different in brightness, which is why matching lightness is often the hardest part. Today's targets always have saturation between 25% and 90% and lightness between 25% and 75%, so there are no near-black, near-white or gray puzzles.
+
+## What the score measures
+
+Comparing RGB numbers directly is a poor guide to what you see: a difference of 10 in green is far more visible than a difference of 10 in blue. The game uses CIEDE2000 (ΔE00), the color-difference formula the International Commission on Illumination (CIE) adopted in 2001. It converts both colors into a space modeled on human vision and weights lightness, chroma and hue differences the way experiments found people perceive them.
+
+As a rough guide, differences below about 1 are hard to see even side by side; around 2 to 3 an attentive viewer notices; above 10 the colors look clearly different. The same idea decides image compression: lossy formats remove the differences least likely to be noticed.
+
+## FAQ
+
+### Why did my score drop even though the colors look closer?
+
+Your screen and eyes judge the swatches in context. Nearby colors, screen brightness and night mode all shift what you see, while the score compares the numbers. Try judging lightness first, then hue.
+
+### Can I play again after three tries?
+
+Today's result is saved after your third try or a perfect 100. Use "Practice" to play unlimited rounds with random colors; practice doesn't change your record.
+
+### Is the target the same for everyone?
+
+Yes. Puzzle numbers are shared, so everyone who plays the same number gets the same target.
+
+## Related
+
+- [Image formats compared](/formats/)
+- [AVIF and color subsampling](/formats/avif/)
+- [PNG vs JPG](/guides/png-vs-jpg/)

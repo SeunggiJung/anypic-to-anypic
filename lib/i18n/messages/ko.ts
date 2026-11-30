@@ -12,6 +12,7 @@ export const ko = {
     ogTitle: "어떤 이미지든, 원하는 형식으로",
   },
   nav: {
+    play: "게임",
     tools: "도구",
     guides: "가이드",
     formats: "형식 설명",
@@ -294,6 +295,12 @@ export const ko = {
     backToTable: "비교표로",
   },
   /** BMP·TIFF·AVIF·ICO·SVG는 상세 페이지(/formats/<id>/), 나머지는 /formats/#<id> 섹션. h1은 조합 페이지 링크 문구 */
+  play: {
+    others: "다른 게임",
+    homeTitle: "오늘의 색 맞추기",
+    homeLead: "매일 새 문제가 나오는 1~2분짜리 색 게임 세 가지. 기록은 브라우저에만 남습니다.",
+    homeCta: "게임 하러 가기",
+  },
   formatPage: {
     h1: (name: string) => `${name} 형식이란?`,
     facts: "기본 정보",

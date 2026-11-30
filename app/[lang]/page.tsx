@@ -15,6 +15,7 @@ import { FORMATS } from "@/lib/formats";
 import { getAllGuides } from "@/lib/guides";
 import { getIndexablePair } from "@/lib/seo/pairs";
 import { TOOLS } from "@/lib/tools";
+import { GAMES } from "@/lib/play/games";
 
 /** 홈 본문에서 바로 갈 수 있게 하는 조합(색인 대상만 나온다)과 대표 가이드 */
 const POPULAR_PAIRS = [
@@ -112,6 +113,31 @@ export default async function Home({ params }: PageProps<"/[lang]">) {
         <p className="mt-4">
           <Link href={localePath(lang, "/tools/")} className="text-accent underline underline-offset-2">
             {t.home.toolsAll}
+          </Link>
+        </p>
+      </section>
+
+      <section aria-labelledby="play-heading" className="mt-14">
+        <h2 id="play-heading" className="mb-1 text-2xl font-bold">
+          {t.play.homeTitle}
+        </h2>
+        <p className="mb-4 text-muted">{t.play.homeLead}</p>
+        <ul className="grid gap-3 sm:grid-cols-3">
+          {GAMES.map((g) => (
+            <li key={g.slug}>
+              <Link
+                href={localePath(lang, `/play/${g.slug}/`)}
+                className="block h-full rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
+              >
+                <h3 className="font-bold">{g.name[lang]}</h3>
+                <p className="mt-1 text-sm text-muted">{g.summary[lang]}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-4">
+          <Link href={localePath(lang, "/play/")} className="text-accent underline underline-offset-2">
+            {t.play.homeCta}
           </Link>
         </p>
       </section>

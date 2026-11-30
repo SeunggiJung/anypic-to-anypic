@@ -20,6 +20,11 @@ export default function Header({ lang }: { lang: Locale }) {
               </Link>
             </li>
             <li>
+              <Link href={localePath(lang, "/play/")} className="hover:text-accent">
+                {t.nav.play}
+              </Link>
+            </li>
+            <li>
               <Link href={localePath(lang, "/guides/")} className="hover:text-accent">
                 {t.nav.guides}
               </Link>

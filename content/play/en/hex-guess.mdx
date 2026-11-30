@@ -1,0 +1,49 @@
+---
+title: "Hex Guess – Find the Hex Code of a Color in 6 Tries"
+h1: Hex Guess
+description: "Look at a color swatch and work out its six-digit hex code in six guesses, with right, close and far hints for every digit. A daily puzzle for learning hex colors."
+lead: "Type a six-digit hex code. Each digit tells you whether it's right, close or far, and which way to go."
+updated: 2026-11-30
+---
+
+## How to play
+
+Enter six hex digits, 0–9 and A–F, with the keyboard or the on-screen keypad, then press Guess. Every digit gets a mark:
+
+- Green: the digit is exactly right.
+- Yellow: within 2 of the answer, with an arrow showing whether to go up or down.
+- Gray: further off, again with an arrow.
+
+You have six guesses. Your score is the number of the guess that hit; six misses count as a loss but still count as played for your streak. A lowercase entry or a leading `#` is fine. Three-digit shorthand like `#3A7` isn't accepted, so it never uses up a try.
+
+## Reading a hex color
+
+A hex color is three numbers written in base 16: two digits for red, two for green, two for blue. Each pair runs from `00` (none) to `FF` (255, full). So `#FF0000` is pure red, `#000000` black, `#FFFFFF` white, and `#808080` a middle gray.
+
+The first digit of each pair carries sixteen times the weight of the second. Changing `3A` to `4A` moves that channel by 16, while `3A` to `3B` moves it by 1. In the game that means the first, third and fifth digits matter most to how the color looks, and they're the ones to settle first.
+
+A practical start: guess the brightest and darkest channel. A warm orange will have a high red pair, a middle green and a low blue. Then use the arrows to narrow each digit, the way you'd search for a number between 0 and 15.
+
+## Why hex codes are everywhere
+
+Web pages, design tools and game engines all store colors this way because it maps directly onto how images keep pixels: one byte per channel, 16.7 million combinations. PNG, JPG and WebP files ultimately hold these same red, green and blue values for every pixel, before compression. A color picker that shows `#3A7BD5` is showing you exactly what a 24-bit image would store.
+
+## FAQ
+
+### Is the answer always a "nice" color?
+
+No. Each channel is chosen at random from 0 to 255, so expect muddy and unusual colors as often as bright ones. That's part of the practice.
+
+### Does yellow mean the same in every position?
+
+Yes: within 2 of the correct digit. In the first digit of a pair that still means a big difference in the channel, so a yellow there deserves attention.
+
+### Can I share my result without spoiling it?
+
+The share text only contains the colored squares for each guess, the puzzle number and the site link. It doesn't include the hex code.
+
+## Related
+
+- [Image formats compared](/formats/)
+- [What is a BMP file? (raw RGB values)](/formats/bmp/)
+- [Choosing an image format](/guides/choose-image-format/)
